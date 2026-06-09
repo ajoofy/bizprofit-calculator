@@ -1,0 +1,3562 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="BizProfit">
+
+    <link rel="manifest" href="./manifest.json">
+    
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+    
+    <title>Ajoofy BizProfit Calculator</title>
+    <script src="./assets/react.production.min.js"></script>
+    <script src="./assets/react-dom.production.min.js"></script>
+    <script src="./assets/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="./assets/jspdf.umd.min.js"></script>
+    <script src="./assets/jspdf.plugin.autotable.min.js"></script>
+    <script src="./assets/xlsx.full.min.js"></script>
+    <script src="./assets/chart.umd.min.js"></script>
+    <style>
+        
+        body{
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+            }
+        
+        @media print {
+            .no-print {
+                display: none;
+            }
+            .sticky-bar {
+                position: static !important;
+            }
+        }
+         
+       .sticky-bar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+           animation: slideDown 0.3s ease-out;
+}
+        
+        /* Custom scrollbar for better UX */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Modal styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Dropdown menu styles */
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 8px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            min-width: 200px;
+            overflow: hidden;
+            animation: dropdownSlide 0.2s ease-in-out;
+            z-index: 1001;
+        }
+
+        @keyframes dropdownSlide {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dropdown-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-item:hover {
+            background: linear-gradient(to right, #f0f9ff, #e0f2fe);
+        }
+
+        /* Hidden file input */
+        .hidden-file-input {
+            display: none;
+        }
+        /* Hero Product Finder Responsive Styles */
+@media (max-width: 768px) {
+    .hero-product-table {
+        font-size: 0.75rem;
+    }
+    
+    .hero-product-table th,
+    .hero-product-table td {
+        padding: 0.5rem;
+    }
+}
+
+/* Chart container responsive */
+@media (max-width: 640px) {
+    canvas {
+        max-height: 300px;
+    }
+}
+
+/* Dark Theme Styles */
+.dark-theme {
+    background: linear-gradient(to bottom right, #0f172a, #1e1b4b, #0f172a);
+}
+
+/* Base backgrounds */
+.dark-theme .bg-white {
+    background-color: #1e293b !important;
+}
+
+.dark-theme .bg-gray-50 {
+    background-color: #0f172a !important;
+}
+
+.dark-theme .bg-gray-100 {
+    background-color: #1e293b !important;
+}
+
+/* === TEXT COLORS === */
+.dark-theme .text-gray-800,
+.dark-theme h1, .dark-theme h2, .dark-theme h3 {
+    color: #f1f5f9 !important;
+}
+
+.dark-theme .text-gray-700,
+.dark-theme h4, .dark-theme h5 {
+    color: #e2e8f0 !important;
+}
+
+.dark-theme .text-gray-600 {
+    color: #94a3b8 !important;
+}
+
+.dark-theme .text-gray-500 {
+    color: #64748b !important;
+}
+
+/* Fix the broken rule that was making text invisible */
+.dark-theme .text-lg,
+.dark-theme .text-xl,
+.dark-theme .text-2xl,
+.dark-theme .text-3xl {
+    color: #f1f5f9 !important;
+}
+
+/* === BORDERS === */
+.dark-theme .border-gray-200 {
+    border-color: #334155 !important;
+}
+
+.dark-theme .border-gray-300 {
+    border-color: #475569 !important;
+}
+
+/* === INPUTS === */
+.dark-theme input,
+.dark-theme select,
+.dark-theme textarea {
+    background-color: #0f172a !important;
+    color: #e2e8f0 !important;
+    border-color: #475569 !important;
+}
+
+.dark-theme input::placeholder {
+    color: #64748b !important;
+}
+
+/* === COLORED BACKGROUND CARDS === */
+.dark-theme .bg-blue-50 {
+    background-color: #1e3a5f !important;
+}
+
+.dark-theme .bg-green-50 {
+    background-color: #14532d !important;
+}
+
+.dark-theme .bg-red-50 {
+    background-color: #450a0a !important;
+}
+
+.dark-theme .bg-yellow-50 {
+    background-color: #422006 !important;
+}
+
+.dark-theme .bg-purple-50 {
+    background-color: #2e1065 !important;
+}
+
+.dark-theme .bg-orange-50 {
+    background-color: #431407 !important;
+}
+
+.dark-theme .bg-indigo-50 {
+    background-color: #1e1b4b !important;
+}
+
+/* === COLORED TEXT IN CARDS === */
+.dark-theme .text-blue-700,
+.dark-theme .text-blue-800,
+.dark-theme .text-blue-900 {
+    color: #93c5fd !important;
+}
+
+.dark-theme .text-green-700,
+.dark-theme .text-green-800 {
+    color: #86efac !important;
+}
+
+.dark-theme .text-red-700,
+.dark-theme .text-red-800 {
+    color: #fca5a5 !important;
+}
+
+.dark-theme .text-yellow-700,
+.dark-theme .text-yellow-800 {
+    color: #fde047 !important;
+}
+
+.dark-theme .text-purple-700,
+.dark-theme .text-purple-800 {
+    color: #d8b4fe !important;
+}
+
+.dark-theme .text-orange-700,
+.dark-theme .text-orange-800 {
+    color: #fdba74 !important;
+}
+
+.dark-theme .text-indigo-700,
+.dark-theme .text-indigo-800 {
+    color: #a5b4fc !important;
+}
+
+/* === LABEL === */
+.dark-theme label {
+    color: #cbd5e1 !important;
+}
+
+/* === BUTTONS === */
+.dark-theme button.bg-gray-200 {
+    background-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+
+/* === STICKY BAR CARDS — keep white backgrounds for readability === */
+.dark-theme .border-blue-200,
+.dark-theme .border-green-200,
+.dark-theme .border-purple-200,
+.dark-theme .border-orange-200 {
+    background-color: rgba(255, 255, 255, 0.95) !important;
+}
+
+/* === GRADIENT CARDS in sticky bar === */
+.dark-theme .bg-gradient-to-r.from-blue-50,
+.dark-theme .bg-gradient-to-r.from-green-50,
+.dark-theme .bg-gradient-to-r.from-purple-50,
+.dark-theme .bg-gradient-to-r.from-orange-50 {
+    opacity: 1 !important;
+}
+
+/* === MOBILE BOTTOM NAV === */
+.dark-theme .mobile-bottom-nav {
+    background: linear-gradient(to top, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.95));
+    border-top-color: rgba(139, 92, 246, 0.3);
+}
+
+.dark-theme .mobile-nav-item:not(.active) {
+    color: #94a3b8;
+}
+
+/* === SHADOW CARDS === */
+.dark-theme .shadow-lg {
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* === SCROLLBAR in dark mode === */
+.dark-theme ::-webkit-scrollbar-track {
+    background: #1e293b;
+}
+
+.dark-theme ::-webkit-scrollbar-thumb {
+    background: #475569;
+}
+
+.dark-theme ::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}
+
+/* === DROPDOWN === */
+.dark-theme .dropdown-menu {
+    background: #1e293b;
+    border: 1px solid #334155;
+}
+
+.dark-theme .dropdown-item {
+    border-bottom-color: #334155;
+    color: #e2e8f0;
+}
+
+.dark-theme .dropdown-item:hover {
+    background: linear-gradient(to right, #1e3a5f, #1e293b);
+}
+
+/* === MODAL === */
+.dark-theme .modal-content {
+    background: #1e293b;
+    border: 1px solid #334155;
+}
+        
+/* === GRADIENT BACKGROUNDS OVERRIDE === */
+/* Hero Product page main card */
+.dark-theme .bg-gradient-to-br {
+    background: #1e293b !important;
+}
+
+/* Yellow/Orange action card */
+.dark-theme .from-yellow-50 {
+    --tw-gradient-from: #422006 !important;
+}
+.dark-theme .to-orange-50 {
+    --tw-gradient-to: #431407 !important;
+}
+
+/* Purple/Pink নীট মুনাফা card */
+.dark-theme .from-purple-50 {
+    --tw-gradient-from: #2e1065 !important;
+}
+.dark-theme .to-pink-50 {
+    --tw-gradient-to: #500724 !important;
+}
+
+/* Indigo/Purple Business Advice outer card */
+.dark-theme .from-indigo-50 {
+    --tw-gradient-from: #1e1b4b !important;
+}
+.dark-theme .to-purple-50 {
+    --tw-gradient-to: #2e1065 !important;
+}
+
+/* === WHITE CARDS INSIDE DARK CARDS (Business Advice inner cards) === */
+.dark-theme .bg-white.rounded-lg {
+    background-color: #0f172a !important;
+}
+
+/* === TEXT VISIBILITY FIXES === */
+/* নীট মুনাফা row text */
+.dark-theme .text-gray-800 {
+    color: #f1f5f9 !important;
+}
+
+/* Small body text inside cards */
+.dark-theme .text-gray-700 {
+    color: #e2e8f0 !important;
+}
+.dark-theme .text-gray-600 {
+    color: #94a3b8 !important;
+}
+.dark-theme .text-xs.text-gray-600 {
+    color: #94a3b8 !important;
+}
+
+/* Yellow card text */
+.dark-theme .from-yellow-50 .text-gray-800,
+.dark-theme .from-yellow-50 h3 {
+    color: #fef9c3 !important;
+}
+.dark-theme .from-yellow-50 .text-gray-700 {
+    color: #fef08a !important;
+}
+
+/* Hero Product page — heading and label text */
+.dark-theme .from-yellow-50.via-orange-50 h1,
+.dark-theme .from-yellow-50.via-orange-50 h2,
+.dark-theme .from-yellow-50.via-orange-50 .text-gray-800 {
+    color: #fef9c3 !important;
+}
+.dark-theme .from-yellow-50.via-orange-50 .text-gray-600,
+.dark-theme .from-yellow-50.via-orange-50 label {
+    color: #fed7aa !important;
+}
+
+/* নিট মুনাফা final row */
+.dark-theme .from-purple-50.to-pink-50 .text-gray-800 {
+    color: #f1f5f9 !important;
+}
+
+/* Table text */
+.dark-theme table th {
+    color: #e2e8f0 !important;
+}
+.dark-theme table td {
+    color: #cbd5e1 !important;
+}
+.dark-theme .border-b-2.border-gray-300 {
+    border-color: #475569 !important;
+}
+.dark-theme .border-b.border-gray-200 {
+    border-color: #334155 !important;
+}
+
+/* প্রোডাক্ট বিক্রি হতে লাভ row */
+.dark-theme .bg-blue-50.rounded .text-gray-700 {
+    color: #bfdbfe !important;
+}
+
+/* মোট মাসিক খরচ row */
+.dark-theme .bg-orange-50.rounded .text-gray-700 {
+    color: #fed7aa !important;
+}
+
+/* Gray background header row in Hero Product table */
+.dark-theme .bg-gray-100.rounded-lg {
+    background-color: #1e293b !important;
+}
+.dark-theme .bg-gray-100.rounded-lg .text-gray-700 {
+    color: #e2e8f0 !important;
+}
+
+/* Hero product row cards */
+.dark-theme .bg-white.border-2.border-gray-200.rounded-lg {
+    background-color: #0f172a !important;
+    border-color: #334155 !important;
+}
+.dark-theme .bg-white.border-2.border-gray-200.rounded-lg .text-gray-800 {
+    color: #f1f5f9 !important;
+}
+
+/* Preset day buttons (7 দিন, 15 দিন) unselected state */
+.dark-theme .bg-white.text-gray-700.border-2.border-gray-300 {
+    background-color: #1e293b !important;
+    color: #e2e8f0 !important;
+    border-color: #475569 !important;
+}
+
+/* Orange/Red variant cards (মোট মাসিক খরচ) */
+.dark-theme .bg-orange-50.border-2.border-orange-300 {
+    background-color: #431407 !important;
+}
+.dark-theme .bg-orange-50.border-2.border-orange-300 .text-orange-700 {
+    color: #fdba74 !important;
+}
+.dark-theme .bg-orange-50.border-2.border-orange-300 .text-orange-900 {
+    color: #fed7aa !important;
+}
+
+/* hr line */
+.dark-theme hr {
+    border-color: #475569 !important;
+}        
+        /* Card hover effects */
+.transform {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.hover\:scale-105:hover {
+    transform: scale(1.05);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}
+
+/* Smooth transitions for all interactive elements */
+button {
+    transition: all 0.3s ease;
+}
+
+/* Improved print styles */
+@media print {
+    .sticky-bar {
+        position: static !important;
+        page-break-inside: avoid;
+    }
+    
+    body {
+        background: white !important;
+    }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .sticky-bar {
+        top: 0;
+        padding: 0.5rem 0;
+    }
+    
+    .sticky-bar .grid {
+        gap: 0.5rem;
+    }
+}
+
+/* Loading state animations */
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+        
+        /* Icon hover effects */
+button:hover svg {
+    transform: scale(1.1);
+    transition: transform 0.2s ease;
+}
+
+button:active svg {
+    transform: scale(0.95);
+}
+
+/* Active tab icon pulse */
+@keyframes iconPulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+.scale-105 svg {
+    animation: iconPulse 2s ease-in-out infinite;
+}
+
+.animate-pulse {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+  
+/* Mobile Bottom Navigation */
+.mobile-bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(to top, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.95));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-top: 2px solid rgba(99, 102, 241, 0.2);
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    padding: 0.75rem 1rem;
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .mobile-bottom-nav {
+        display: block;
+    }
+    
+    /* Add padding to body so content doesn't hide behind nav */
+    body {
+        padding-bottom: 80px;
+    }
+}
+
+.mobile-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.5rem;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    flex: 1;
+    cursor: pointer;
+}
+
+.mobile-nav-item.active {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white;
+}
+
+.mobile-nav-item:not(.active) {
+    color: #64748b;
+}
+
+.dark-theme .mobile-nav-item:not(.active) {
+    color: #94a3b8;
+}
+
+.mobile-nav-item:not(.active):active {
+    background: rgba(99, 102, 241, 0.1);
+    transform: scale(0.95);
+}
+
+.mobile-nav-icon {
+    width: 24px;
+    height: 24px;
+}
+
+.mobile-nav-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.mobile-theme-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem;
+    background: linear-gradient(135deg, #f59e0b, #f97316);
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+.mobile-theme-toggle:active {
+    transform: scale(0.95);
+}
+     /* Sticky Bar slide down animation */
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+        
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+    // Add after: const { useState, useEffect, useRef } = React;
+
+const validateNumberInput = (value, fieldName) => {
+    const numValue = parseFloat(value);
+    
+    // Check for negative value
+    if (numValue < 0) {
+        alert('Negative Value Not Allowed');
+        return '';
+    }
+    
+    // Check for decimal value
+    if (value.includes('.') || value.includes(',')) {
+        alert('Decimal Value Not Allowed');
+        return '';
+    }
+    
+    return value;
+};
+
+// এই function টি Line 484 এর পরে যোগ করুন
+
+const formatNumber = (num) => {
+    if (num === undefined || num === null || isNaN(num)) return '0.00';
+    return parseFloat(num).toLocaleString('en-IN', { 
+        minimumFractionDigits: 2, 
+        maximumFractionDigits: 2 
+    });
+};
+
+        // Lucide Icons as SVG components
+        const TrendingUp = ({ className }) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                <polyline points="17 6 23 6 23 12"></polyline>
+            </svg>
+        );
+
+        const TrendingDown = ({ className }) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline>
+                <polyline points="17 18 23 18 23 12"></polyline>
+            </svg>
+        );
+
+        const DollarSign = ({ className }) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="12" y1="1" x2="12" y2="23"></line>
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+        );
+
+        const Package = ({ className }) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line>
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+            </svg>
+        );
+
+        const Calculator = ({ className }) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+                <line x1="8" y1="6" x2="16" y2="6"></line>
+                <line x1="16" y1="14" x2="16" y2="18"></line>
+                <line x1="8" y1="14" x2="8" y2="14.01"></line>
+                <line x1="12" y1="14" x2="12" y2="14.01"></line>
+                <line x1="8" y1="18" x2="8" y2="18.01"></line>
+                <line x1="12" y1="18" x2="12" y2="18.01"></line>
+            </svg>
+        );
+
+        const Target = ({ className }) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <circle cx="12" cy="12" r="6"></circle>
+                <circle cx="12" cy="12" r="2"></circle>
+            </svg>
+        );
+
+        const Award = ({ className }) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="8" r="7"></circle>
+                <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
+            </svg>
+        );
+
+        const ChevronDown = ({ className }) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+        );
+
+        const ChevronUp = ({ className }) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="18 15 12 9 6 15"></polyline>
+            </svg>
+        );
+
+        const Menu = ({ className }) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="5" r="1"></circle>
+                <circle cx="12" cy="12" r="1"></circle>
+                <circle cx="12" cy="19" r="1"></circle>
+            </svg>
+        );
+
+        const X = ({ className }) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        );
+
+        const Download = ({ className }) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+        );
+
+        const Upload = ({ className }) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+        );
+
+        const Save = ({ className }) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                <polyline points="7 3 7 8 15 8"></polyline>
+            </svg>
+        );
+
+        const Printer = ({ className }) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+        );
+
+const Sun = ({ className }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+);
+
+const Moon = ({ className }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    </svg>
+);
+
+const Home = ({ className }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+    </svg>
+);
+
+const Settings = ({ className }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 15a3 3 0 100-6 3 3 0 000 6z" />
+        <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z" />
+    </svg>
+);
+
+const HardDrive = ({ className }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <line x1="22" y1="12" x2="2" y2="12"></line>
+        <path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path>
+        <line x1="6" y1="16" x2="6.01" y2="16"></line>
+        <line x1="10" y1="16" x2="10.01" y2="16"></line>
+    </svg>
+);
+
+const Monitor = ({ className }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+        <line x1="8" y1="21" x2="16" y2="21"></line>
+        <line x1="12" y1="17" x2="12" y2="21"></line>
+    </svg>
+);
+
+const Smartphone = ({ className }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+        <line x1="12" y1="18" x2="12.01" y2="18"></line>
+    </svg>
+);
+
+const Globe = ({ className }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="2" y1="12" x2="22" y2="12"></line>
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+    </svg>
+);
+
+const Info = ({ className }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="16" x2="12" y2="12"></line>
+        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+    </svg>
+);
+
+// Animated calculator Icon
+
+const AnimatedCalculatorIcon = () => (
+    <div className="relative w-12 h-12">
+        <style>{`
+            @keyframes float {
+                0%, 100% { transform: translateY(0px); }
+                50% { transform: translateY(-5px); }
+            }
+            @keyframes glow {
+                0%, 100% { opacity: 0.5; }
+                50% { opacity: 1; }
+            }
+            .calc-icon-float {
+                animation: float 3s ease-in-out infinite;
+            }
+            .calc-icon-glow {
+                animation: glow 2s ease-in-out infinite;
+            }
+        `}</style>
+        
+        {/* Glow effect background */}
+        <div className="absolute inset-0 bg-gradient-to-r from-blue-400 to-purple-400 rounded-lg opacity-50 blur-sm calc-icon-glow"></div>
+        
+        {/* Main calculator icon */}
+        <div className="relative calc-icon-float">
+            <svg viewBox="0 0 24 24" fill="none" className="w-12 h-12">
+                {/* Calculator body */}
+                <rect x="4" y="2" width="16" height="20" rx="2" stroke="white" strokeWidth="2" fill="rgba(255,255,255,0.1)"/>
+                
+                {/* Display screen */}
+                <rect x="6" y="4" width="12" height="4" rx="1" fill="white" opacity="0.9"/>
+                
+                {/* Buttons */}
+                <circle cx="8" cy="12" r="1.5" fill="white" opacity="0.8"/>
+                <circle cx="12" cy="12" r="1.5" fill="white" opacity="0.8"/>
+                <circle cx="16" cy="12" r="1.5" fill="white" opacity="0.8"/>
+                
+                <circle cx="8" cy="16" r="1.5" fill="white" opacity="0.8"/>
+                <circle cx="12" cy="16" r="1.5" fill="white" opacity="0.8"/>
+                <circle cx="16" cy="16" r="1.5" fill="white" opacity="0.8"/>
+                
+                {/* Plus sign */}
+                <line x1="16" y1="18" x2="16" y2="20" stroke="#4ade80" strokeWidth="1.5" strokeLinecap="round"/>
+                <line x1="15" y1="19" x2="17" y2="19" stroke="#4ade80" strokeWidth="1.5" strokeLinecap="round"/>
+            </svg>
+        </div>
+    </div>
+);
+
+const TakaIcon = ({ className }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <text x="50%" y="50%" textAnchor="middle" dy=".3em" fontSize="16" fontWeight="bold" fill="currentColor">৳</text>
+    </svg>
+);
+
+// Add after TakaIcon component (around line 235):
+
+const BarChart = ({ className }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <line x1="12" y1="20" x2="12" y2="10"></line>
+        <line x1="18" y1="20" x2="18" y2="4"></line>
+        <line x1="6" y1="20" x2="6" y2="16"></line>
+    </svg>
+);
+
+const Trophy = ({ className }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+        <path d="M4 22h16"></path>
+        <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+        <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+    </svg>
+);
+
+        const MAX_PRODUCTS = 100;
+
+        function AdvancedProfitCalculator() {
+            const [products, setProducts] = useState([{
+                id: Date.now(),
+                name: '',
+                buyPrice: '',
+                sellPrice: '',
+                totalQuantity: '',
+                soldQuantity: '',
+                totalTransport: '',
+                packaging: '',
+                marketPrice: '',
+                otherCostSimple: '',
+                showDetailedCosts: false,
+                customs: '',
+                commission: '',
+                storage: '',
+                insurance: '',
+                marketing: '',
+                targetProfit: ''
+            }]);
+
+            const [overheads, setOverheads] = useState({
+                rent: '',
+                electricity: '',
+                salary: '',
+                vat: '',
+                other: ''
+            });
+
+            const [showDropdown, setShowDropdown] = useState(false);
+            const [showExportModal, setShowExportModal] = useState(false);
+            const [showValidationModal, setShowValidationModal] = useState(false);
+            const [validationMessage, setValidationMessage] = useState('');
+            const dropdownRef = useRef(null);
+            const fileInputRef = useRef(null);
+            // Add after: const fileInputRef = useRef(null);
+            
+            // Active tab state (হোম/সেটিংস)
+const [activeTab, setActiveTab] = useState('home');
+
+// Theme state (light/dark)
+const [isDarkTheme, setIsDarkTheme] = useState(false);
+            
+            // Device and Browser information
+const [deviceInfo, setDeviceInfo] = useState({
+    deviceType: '',
+    browserName: '',
+    browserVersion: '',
+    storageUsed: 0
+});
+            
+
+const [timePeriod, setTimePeriod] = useState('');
+const [productSales, setProductSales] = useState({});
+const chartRef = useRef(null);
+const chartInstanceRef = useRef(null);
+
+            // Close dropdown when clicking outside
+            useEffect(() => {
+                function handleClickOutside(event) {
+                    if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+                        setShowDropdown(false);
+                    }
+                }
+
+                document.addEventListener('mousedown', handleClickOutside);
+                return () => document.removeEventListener('mousedown', handleClickOutside);
+            }, []);
+            
+            // Detect device and browser info on component mount
+useEffect(() => {
+    const deviceType = detectDeviceType();
+    const { browserName, browserVersion } = detectBrowser();
+    const storageUsed = calculateStorageUsed();
+    
+    setDeviceInfo({
+        deviceType,
+        browserName,
+        browserVersion,
+        storageUsed: parseFloat(storageUsed)
+    });
+}, []);
+
+            // Detect device type
+const detectDeviceType = () => {
+    const ua = navigator.userAgent;
+    if (/(tablet|ipad|playbook|silk)|(android(?!.*mobi))/i.test(ua)) {
+        return "Tablet";
+    }
+    if (/Mobile|Android|iP(hone|od)|IEMobile|BlackBerry|Kindle|Silk-Accelerated|(hpw|web)OS|Opera M(obi|ini)/.test(ua)) {
+        return "Mobile";
+    }
+    return "Desktop/Laptop";
+};
+            
+            // Detect browser name and version
+const detectBrowser = () => {
+    const ua = navigator.userAgent;
+    let browserName = "Unknown Browser";
+    let browserVersion = "Unknown Version";
+    
+    // Chrome
+    if (ua.indexOf("Chrome") > -1 && ua.indexOf("Edg") === -1) {
+        browserName = "Google Chrome";
+        const match = ua.match(/Chrome\/(\d+)/);
+        if (match) browserVersion = match[1];
+    }
+    // Edge
+    else if (ua.indexOf("Edg") > -1) {
+        browserName = "Microsoft Edge";
+        const match = ua.match(/Edg\/(\d+)/);
+        if (match) browserVersion = match[1];
+    }
+    // Firefox
+    else if (ua.indexOf("Firefox") > -1) {
+        browserName = "Mozilla Firefox";
+        const match = ua.match(/Firefox\/(\d+)/);
+        if (match) browserVersion = match[1];
+    }
+    // Safari
+    else if (ua.indexOf("Safari") > -1 && ua.indexOf("Chrome") === -1) {
+        browserName = "Safari";
+        const match = ua.match(/Version\/(\d+)/);
+        if (match) browserVersion = match[1];
+    }
+    // Opera
+    else if (ua.indexOf("OPR") > -1 || ua.indexOf("Opera") > -1) {
+        browserName = "Opera";
+        const match = ua.match(/(?:OPR|Opera)\/(\d+)/);
+        if (match) browserVersion = match[1];
+    }
+    
+    return { browserName, browserVersion };
+};
+            
+            // Calculate localStorage usage
+const calculateStorageUsed = () => {
+    let totalSize = 0;
+    try {
+        for (let key in localStorage) {
+            if (localStorage.hasOwnProperty(key)) {
+                totalSize += localStorage[key].length + key.length;
+            }
+        }
+    } catch (e) {
+        console.error("Storage calculation error:", e);
+    }
+    // Convert to KB
+    return (totalSize / 1024).toFixed(2);
+};
+            
+            const addProduct = () => {
+                if (products.length < MAX_PRODUCTS) {
+                    setProducts([...products, {
+                        id: Date.now(),
+                        name: '',
+                        buyPrice: '',
+                        sellPrice: '',
+                        totalQuantity: '',
+                        soldQuantity: '',
+                        totalTransport: '',
+                        packaging: '',
+                        marketPrice: '',
+                        otherCostSimple: '',
+                        showDetailedCosts: false,
+                        customs: '',
+                        commission: '',
+                        storage: '',
+                        insurance: '',
+                        marketing: ''
+                    }]);
+                }
+            };
+
+            const removeProduct = (id) => {
+                if (products.length > 1) {
+                    setProducts(products.filter(p => p.id !== id));
+                }
+            };
+
+            const updateProduct = (id, field, value) => {
+                setProducts(products.map(p => 
+                    p.id === id ? { ...p, [field]: value } : p
+                ));
+            };
+
+            const toggleDetailedCosts = (id) => {
+                setProducts(products.map(p => 
+                    p.id === id ? { ...p, showDetailedCosts: !p.showDetailedCosts } : p
+                ));
+            };
+
+            const clearAll = () => {
+                setProducts([{
+                    id: Date.now(),
+                    name: '',
+                    buyPrice: '',
+                    sellPrice: '',
+                    totalQuantity: '',
+                    soldQuantity: '',
+                    totalTransport: '',
+                    packaging: '',
+                    marketPrice: '',
+                    otherCostSimple: '',
+                    showDetailedCosts: false,
+                    customs: '',
+                    commission: '',
+                    storage: '',
+                    insurance: '',
+                    marketing: ''
+                }]);
+                setOverheads({
+                    rent: '',
+                    electricity: '',
+                    salary: '',
+                    vat: '',
+                    other: ''
+                });
+            };
+            
+            const toggleTheme = () => {
+    setIsDarkTheme(!isDarkTheme);
+    // Apply theme to body
+    if (!isDarkTheme) {
+        document.body.classList.add('dark-theme');
+    } else {
+        document.body.classList.remove('dark-theme');
+    }
+};
+
+            const saveCalculation = () => {
+                const name = prompt('এই হিসাবের জন্য একটি নাম দিন:');
+                if (!name) return;
+
+                const totals = calculateTotals();
+                const saveData = {
+                    id: Date.now(),
+                    name: name,
+                    timestamp: new Date().toISOString(),
+                    products: products,
+                    overheads: overheads,
+                    totalProfit: totals.totalProfit,
+                    productCount: products.length
+                };
+
+                // Create and download file
+                const dataStr = JSON.stringify(saveData, null, 2);
+                const dataBlob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(dataBlob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `${name}.json`;
+                link.click();
+                URL.revokeObjectURL(url);
+
+                alert('হিসাব সফলভাবে সেভ হয়েছে!');
+            };
+
+            const handleFileSelect = (event) => {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                // Check if file is JSON
+                if (!file.name.endsWith('.json')) {
+                    alert('অনুগ্রহ করে একটি JSON ফাইল সিলেক্ট করুন।');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const jsonData = JSON.parse(e.target.result);
+                        
+                        // Validate data structure
+                        if (!jsonData.products || !jsonData.overheads) {
+                            alert('এই ফাইলটি সঠিক ফরম্যাটের নয়।');
+                            return;
+                        }
+
+                        // Load data
+                        setProducts(jsonData.products);
+                        setOverheads(jsonData.overheads);
+                        setShowDropdown(false);
+                        alert('হিসাব সফলভাবে লোড হয়েছে!');
+                    } catch (error) {
+                        alert('ফাইল পড়তে সমস্যা হয়েছে। অনুগ্রহ করে একটি সঠিক JSON ফাইল সিলেক্ট করুন।');
+                        console.error('Error parsing JSON:', error);
+                    }
+                };
+                reader.readAsText(file);
+                
+                // Reset file input
+                event.target.value = '';
+            };
+
+            const triggerFileInput = () => {
+                fileInputRef.current.click();
+                setShowDropdown(false);
+            };
+
+            const exportToExcel = () => {
+                const totals = calculateTotals();
+                const exportData = [];
+
+                // Header
+                exportData.push(['উন্নত লাভ-ক্ষতি ক্যালকুলেটর']);
+                exportData.push(['তারিখ:', new Date().toLocaleDateString('bn-BD')]);
+                exportData.push([]);
+
+                // Summary
+                exportData.push(['সারাংশ']);
+                exportData.push(['বিক্রিত পণ্য কিনতে মোট খরচ', `৳${totals.totalBuy.toFixed(2)}`]);
+                exportData.push(['বিক্রিত পণ্যে মোট আয়', `৳${totals.totalSell.toFixed(2)}`]);
+                exportData.push(['মোট বিনিয়োগ', `৳${totals.totalInvestment.toFixed(2)}`]);
+                exportData.push(['মোট লাভ/ক্ষতি', `৳${totals.totalProfit.toFixed(2)}`]);
+                exportData.push(['লাভের হার', `${totals.avgProfitMargin.toFixed(1)}%`]);
+                exportData.push([]);
+
+                // Products details
+                exportData.push(['পণ্যের বিস্তারিত']);
+                exportData.push(['পণ্যের নাম', 'ক্রয়মূল্য', 'বিক্রয়মূল্য', 'মোট পরিমাণ', 'বিক্রিত পরিমাণ', 'প্রতি পিস লাভ', 'মোট লাভ']);
+
+                products.forEach(product => {
+                    const calc = calculateProduct(product);
+                    if (parseFloat(product.buyPrice) > 0 || parseFloat(product.sellPrice) > 0) {
+                        exportData.push([
+                            product.name.trim() !== '' ? product.name : `পণ্য #${products.indexOf(product) + 1}`,
+                            `৳${parseFloat(product.buyPrice) || 0}`,
+                            `৳${parseFloat(product.sellPrice) || 0}`,
+                            parseFloat(product.totalQuantity) || 0,
+                            parseFloat(product.soldQuantity) || 0,
+                            `৳${calc.profitPerPiece.toFixed(2)}`,
+                            `৳${calc.profit.toFixed(2)}`
+                        ]);
+                    }
+                });
+
+                // Overheads
+                if (totals.monthlyOverhead > 0) {
+                    exportData.push([]);
+                    exportData.push(['মাসিক খরচ']);
+                    exportData.push(['দোকান ভাড়া', `৳${parseFloat(overheads.rent) || 0}`]);
+                    exportData.push(['বিদ্যুৎ/ইন্টারনেট', `৳${parseFloat(overheads.electricity) || 0}`]);
+                    exportData.push(['কর্মচারী বেতন', `৳${parseFloat(overheads.salary) || 0}`]);
+                    exportData.push(['ভ্যাট/ট্যাক্স', `৳${parseFloat(overheads.vat) || 0}`]);
+                    exportData.push(['অন্যান্য', `৳${parseFloat(overheads.other) || 0}`]);
+                    exportData.push(['মোট মাসিক খরচ', `৳${totals.monthlyOverhead.toFixed(2)}`]);
+                    exportData.push(['নিট লাভ', `৳${totals.netProfit.toFixed(2)}`]);
+                }
+
+                const ws = XLSX.utils.aoa_to_sheet(exportData);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'লাভ-ক্ষতি হিসাব');
+                XLSX.writeFile(wb, 'লাভ-ক্ষতি-হিসাব.xlsx');
+                setShowExportModal(false);
+            };
+
+            const exportToCSV = () => {
+                const totals = calculateTotals();
+                let csvContent = 'উন্নত লাভ-ক্ষতি ক্যালকুলেটর\n';
+                csvContent += `তারিখ:,${new Date().toLocaleDateString('bn-BD')}\n\n`;
+
+                csvContent += 'সারাংশ\n';
+                csvContent += `বিক্রিত পণ্য কিনতে মোট খরচ,৳${totals.totalBuy.toFixed(2)}\n`;
+                csvContent += `বিক্রিত পণ্যে মোট আয়,৳${totals.totalSell.toFixed(2)}\n`;
+                csvContent += `মোট বিনিয়োগ,৳${totals.totalInvestment.toFixed(2)}\n`;
+                csvContent += `মোট লাভ/ক্ষতি,৳${totals.totalProfit.toFixed(2)}\n`;
+                csvContent += `লাভের হার,${totals.avgProfitMargin.toFixed(1)}%\n\n`;
+
+                csvContent += 'পণ্যের বিস্তারিত\n';
+                csvContent += 'পণ্যের নাম,ক্রয়মূল্য,বিক্রয়মূল্য,মোট পরিমাণ,বিক্রিত পরিমাণ,প্রতি পিস লাভ,মোট লাভ\n';
+
+                products.forEach(product => {
+                    const calc = calculateProduct(product);
+                    if (parseFloat(product.buyPrice) > 0 || parseFloat(product.sellPrice) > 0) {
+                        csvContent += `${product.name.trim() !== '' ? product.name : `পণ্য #${products.indexOf(product) + 1}`},৳${parseFloat(product.buyPrice) || 0},৳${parseFloat(product.sellPrice) || 0},${parseFloat(product.totalQuantity) || 0},${parseFloat(product.soldQuantity) || 0},৳${calc.profitPerPiece.toFixed(2)},৳${calc.profit.toFixed(2)}\n`;
+                    }
+                });
+
+                if (totals.monthlyOverhead > 0) {
+                    csvContent += '\nমাসিক খরচ\n';
+                    csvContent += `দোকান ভাড়া,৳${parseFloat(overheads.rent) || 0}\n`;
+                    csvContent += `বিদ্যুৎ/ইন্টারনেট,৳${parseFloat(overheads.electricity) || 0}\n`;
+                    csvContent += `কর্মচারী বেতন,৳${parseFloat(overheads.salary) || 0}\n`;
+                    csvContent += `ভ্যাট/ট্যাক্স,৳${parseFloat(overheads.vat) || 0}\n`;
+                    csvContent += `অন্যান্য,৳${parseFloat(overheads.other) || 0}\n`;
+                    csvContent += `মোট মাসিক খরচ,৳${totals.monthlyOverhead.toFixed(2)}\n`;
+                    csvContent += `নিট লাভ,৳${totals.netProfit.toFixed(2)}\n`;
+                }
+
+                const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'লাভ-ক্ষতি-হিসাব.csv';
+                link.click();
+                URL.revokeObjectURL(url);
+                setShowExportModal(false);
+            };
+
+            const exportToPDF = () => {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                const totals = calculateTotals();
+
+                // Add Bengali font support (you may need to add a Bengali font)
+                doc.setFont('helvetica');
+                
+                // Title
+                doc.setFontSize(18);
+                doc.text('Labh-Khoti Calculator', 105, 20, { align: 'center' });
+                
+                doc.setFontSize(12);
+                doc.text(`Date: ${new Date().toLocaleDateString('en-US')}`, 20, 35);
+
+                // Summary
+                doc.setFontSize(14);
+                doc.text('Summary', 20, 50);
+                doc.setFontSize(10);
+                doc.text(`Total Cost: ${totals.totalBuy.toFixed(2)} Tk`, 20, 60);
+                doc.text(`Total Sales: ${totals.totalSell.toFixed(2)} Tk`, 20, 67);
+                doc.text(`Total Investment: ${totals.totalInvestment.toFixed(2)} Tk`, 20, 74);
+                doc.text(`Total Profit/Loss: ${totals.totalProfit.toFixed(2)} Tk`, 20, 81);
+                doc.text(`Profit Margin: ${totals.avgProfitMargin.toFixed(1)}%`, 20, 88);
+
+                // Products table
+                const productData = products
+                    .filter(p => parseFloat(p.buyPrice) > 0 || parseFloat(p.sellPrice) > 0)
+                    .map(product => {
+                        const calc = calculateProduct(product);
+                        return [
+                            product.name.trim() !== '' ? product.name : `পণ্য #${products.indexOf(product) + 1}`,
+                            `${parseFloat(product.buyPrice) || 0} Tk`,
+                            `${parseFloat(product.sellPrice) || 0} Tk`,
+                            parseFloat(product.totalQuantity) || 0,
+                            parseFloat(product.soldQuantity) || 0,
+                            `${calc.profitPerPiece.toFixed(2)} Tk`,
+                            `${calc.profit.toFixed(2)} Tk`
+                        ];
+                    });
+
+                doc.autoTable({
+                    startY: 100,
+                    head: [['Product', 'Buy Price', 'Sell Price', 'Total Qty', 'Sold Qty', 'Per Unit Profit', 'Total Profit']],
+                    body: productData,
+                    theme: 'grid',
+                    headStyles: { fillColor: [59, 130, 246] }
+                });
+
+                // Overheads
+                if (totals.monthlyOverhead > 0) {
+                    const finalY = doc.lastAutoTable.finalY + 10;
+                    doc.setFontSize(14);
+                    doc.text('Monthly Expenses', 20, finalY);
+                    doc.setFontSize(10);
+                    doc.text(`Rent: ${parseFloat(overheads.rent) || 0} Tk`, 20, finalY + 10);
+                    doc.text(`Electricity/Internet: ${parseFloat(overheads.electricity) || 0} Tk`, 20, finalY + 17);
+                    doc.text(`Salary: ${parseFloat(overheads.salary) || 0} Tk`, 20, finalY + 24);
+                    doc.text(`VAT/Tax: ${parseFloat(overheads.vat) || 0} Tk`, 20, finalY + 31);
+                    doc.text(`Other: ${parseFloat(overheads.other) || 0} Tk`, 20, finalY + 38);
+                    doc.text(`Total Monthly Cost: ${totals.monthlyOverhead.toFixed(2)} Tk`, 20, finalY + 45);
+                    doc.text(`Net Profit: ${totals.netProfit.toFixed(2)} Tk`, 20, finalY + 52);
+                }
+
+                doc.save('লাভ-ক্ষতি-হিসাব.pdf');
+                setShowExportModal(false);
+            };
+
+            const calculateProduct = (product) => {
+                const buyPrice = parseFloat(product.buyPrice) || 0;
+                const sellPrice = parseFloat(product.sellPrice) || 0;
+                const totalQuantity = parseFloat(product.totalQuantity) || 0;
+                const soldQuantity = parseFloat(product.soldQuantity) || 0;
+                const totalTransport = parseFloat(product.totalTransport) || 0;
+                const packaging = parseFloat(product.packaging) || 0;
+                const marketPrice = parseFloat(product.marketPrice) || 0;
+                
+                const otherCostPerPiece = product.showDetailedCosts 
+                    ? (parseFloat(product.customs) || 0) + 
+                      (parseFloat(product.commission) || 0) + 
+                      (parseFloat(product.storage) || 0) + 
+                      (parseFloat(product.insurance) || 0) + 
+                      (parseFloat(product.marketing) || 0)
+                    : (parseFloat(product.otherCostSimple) || 0);
+                
+                const transportPerPiece = totalQuantity > 0 ? totalTransport / totalQuantity : 0;
+                const totalCostPerUnit = buyPrice + transportPerPiece + packaging + otherCostPerPiece;
+                const totalInvestment = (buyPrice * totalQuantity) + totalTransport + (packaging * totalQuantity) + (otherCostPerPiece * totalQuantity);
+                const profitPerPiece = sellPrice - totalCostPerUnit;
+                const totalBuy = totalCostPerUnit * soldQuantity;
+                const totalSell = sellPrice * soldQuantity;
+                const profit = totalSell - totalBuy;
+                const profitPercent = totalBuy > 0 ? ((profit / totalBuy) * 100) : 0;
+                const profitMargin = sellPrice > 0 ? ((profitPerPiece / sellPrice) * 100) : 0;
+                const breakEvenUnits = sellPrice > 0 ? Math.ceil(totalInvestment / sellPrice) : 0;
+                
+                const priceDiff = marketPrice > 0 ? sellPrice - marketPrice : 0;
+                const priceDiffPercent = marketPrice > 0 ? ((priceDiff / marketPrice) * 100) : 0;
+                const isCompetitive = priceDiffPercent <= 10 && priceDiffPercent >= -10;
+
+                return {
+                    totalCostPerUnit,
+                    profitPerPiece,
+                    totalInvestment,
+                    totalBuy,
+                    totalSell,
+                    profit,
+                    profitPercent,
+                    profitMargin,
+                    breakEvenUnits,
+                    priceDiff,
+                    priceDiffPercent,
+                    isCompetitive,
+                    marketPrice
+                };
+            };
+
+            const calculateTargetProfit = (product) => {
+            const calc = calculateProduct(product);
+            const targetProfitPercent = parseFloat(product.targetProfit) || 0;
+            
+            // Check if basic data exists
+            if (calc.totalCostPerUnit <= 0 || calc.totalInvestment <= 0) {
+                return {
+                    hasData: false,
+                    requiredSellPrice: 0,
+                    breakEvenUnits: 0
+                };
+            }
+            
+            // Calculate required selling price
+            const requiredSellPrice = calc.totalCostPerUnit + (calc.totalCostPerUnit * targetProfitPercent / 100);
+            
+            // Calculate break-even units
+            const breakEvenUnits = requiredSellPrice > 0 
+                ? Math.ceil(calc.totalInvestment / requiredSellPrice) 
+                : 0;
+            
+            return {
+                hasData: true,
+                requiredSellPrice,
+                breakEvenUnits
+            };
+        };
+            
+            const calculateTotals = () => {
+                let totalBuy = 0;
+                let totalSell = 0;
+                let totalProfit = 0;
+                let totalInvestment = 0;
+
+                products.forEach(product => {
+                    const calc = calculateProduct(product);
+                    totalBuy += calc.totalBuy;
+                    totalSell += calc.totalSell;
+                    totalProfit += calc.profit;
+                    totalInvestment += calc.totalInvestment;
+                });
+
+                const avgProfitPercent = totalBuy > 0 ? ((totalProfit / totalBuy) * 100) : 0;
+                const avgProfitMargin = totalSell > 0 ? ((totalProfit / totalSell) * 100) : 0;
+                
+                const monthlyOverhead = (parseFloat(overheads.rent) || 0) + 
+                                       (parseFloat(overheads.electricity) || 0) + 
+                                       (parseFloat(overheads.salary) || 0) + 
+                                       (parseFloat(overheads.vat) || 0) + 
+                                       (parseFloat(overheads.other) || 0);
+                
+                const netProfit = totalProfit - monthlyOverhead;
+            
+
+                return {
+                    totalBuy,
+                    totalSell,
+                    totalProfit,
+                    totalInvestment,
+                    avgProfitPercent,
+                    avgProfitMargin,
+                    monthlyOverhead,
+                    netProfit
+                    };
+            };
+
+            // ===== HERO PRODUCT FINDER FUNCTIONS START =====
+
+const calculateHeroProductAnalysis = () => {
+    // Filter products that have sales data
+    const productsWithSales = products
+        .map((product, index) => {
+            const calc = calculateProduct(product);
+            const soldUnits = parseFloat(productSales[product.id]) || 0;
+            const totalProfit = calc.profitPerPiece * soldUnits;
+            
+            return {
+                id: product.id,
+                name: product.name.trim() !== '' ? product.name : `পণ্য #${index + 1}`,
+                soldUnits: soldUnits,
+                profitPerUnit: calc.profitPerPiece,
+                totalProfit: totalProfit,
+                index: index
+            };
+        })
+        .filter(p => p.soldUnits > 0 && p.profitPerUnit > 0);
+    
+    if (productsWithSales.length === 0) {
+        return {
+            hasData: false,
+            products: [],
+            totalProfit: 0
+        };
+    }
+    
+    // Calculate total profit
+    const totalProfit = productsWithSales.reduce((sum, p) => sum + p.totalProfit, 0);
+    
+    // Calculate contribution percentage
+    const productsWithContribution = productsWithSales.map(p => ({
+        ...p,
+        contributionPercent: totalProfit > 0 ? (p.totalProfit / totalProfit * 100) : 0
+    }));
+    
+    // Sort by total profit (descending)
+    productsWithContribution.sort((a, b) => b.totalProfit - a.totalProfit);
+    
+    return {
+        hasData: true,
+        products: productsWithContribution,
+        totalProfit: totalProfit,
+        heroProduct: productsWithContribution[0],
+        lowestProduct: productsWithContribution[productsWithContribution.length - 1]
+    };
+};
+
+const updateHeroProductChart = (analysisData) => {
+    if (!chartRef.current || !analysisData.hasData) return;
+    
+    const ctx = chartRef.current.getContext('2d');
+    
+    // Destroy previous chart instance
+    if (chartInstanceRef.current) {
+        chartInstanceRef.current.destroy();
+    }
+    
+    // Prepare chart data
+    const labels = analysisData.products.map(p => p.name);
+    const data = analysisData.products.map(p => p.totalProfit);
+    const percentages = analysisData.products.map(p => p.contributionPercent);
+    
+    // Color scheme: Hero = gold, others = blue gradient
+    const backgroundColors = analysisData.products.map((p, index) => {
+        if (index === 0) return 'rgba(234, 179, 8, 0.8)'; // Gold for hero
+        return `rgba(59, 130, 246, ${0.8 - (index * 0.1)})`; // Blue gradient
+    });
+    
+    const borderColors = analysisData.products.map((p, index) => {
+        if (index === 0) return 'rgb(234, 179, 8)'; // Gold
+        return 'rgb(59, 130, 246)'; // Blue
+    });
+    
+    // Create new chart
+    chartInstanceRef.current = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'মোট লাভ (৳)',
+                data: data,
+                backgroundColor: backgroundColors,
+                borderColor: borderColors,
+                borderWidth: 2,
+                borderRadius: 8,
+                barPercentage: 0.7
+            }]
+        },
+        options: {
+            indexAxis: 'y', // Horizontal bars
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: {
+                duration: 1000,
+                easing: 'easeInOutQuart'
+            },
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const index = context.dataIndex;
+                            const profit = data[index].toFixed(2);
+                            const percent = percentages[index].toFixed(1);
+                            const units = analysisData.products[index].soldUnits;
+                            return [
+                                `মোট লাভ: ৳${profit}`,
+                                `অবদান: ${percent}%`,
+                                `বিক্রয়: ${units} পিস`
+                            ];
+                        }
+                    },
+                    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                    padding: 12,
+                    titleFont: { size: 14, weight: 'bold' },
+                    bodyFont: { size: 13 }
+                }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '৳' + value.toLocaleString();
+                        }
+                    },
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.05)'
+                    }
+                },
+                y: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+};
+
+useEffect(() => {
+    const analysisData = calculateHeroProductAnalysis();
+    if (analysisData.hasData) {
+        updateHeroProductChart(analysisData);
+    }
+    
+    // Cleanup
+    return () => {
+        if (chartInstanceRef.current) {
+            chartInstanceRef.current.destroy();
+        }
+    };
+}, [productSales, products, timePeriod]);
+
+// ===== HERO PRODUCT FINDER FUNCTIONS END =====
+            
+            const totals = calculateTotals();
+
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
+                    {/* Hidden File Input */}
+                    <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept=".json"
+                        onChange={handleFileSelect}
+                        className="hidden-file-input"
+                    />
+
+                    {/* NEW HEADER */}
+
+                    {/* NEW HEADER - ROW 1 */}
+                    <div className="bg-white shadow-lg no-print border-b-2 border-gray-100">
+                        <div className="max-w-7xl mx-auto px-4 py-4">
+                            <div className="flex items-center justify-between">
+                                {/* Left: Logo + Product Name */}
+<div className="flex items-center gap-3">
+    <AnimatedCalculatorIcon />
+    <div>
+        <h1 className="text-xl md:text-2xl font-bold text-gray-800">
+           Ajoofy BizProfit Calculator
+        </h1>
+        <p className="text-sm text-gray-700">
+            একসাথে <strong>১০০টি</strong> পণ্যের লাভ-ক্ষতির হিসাব করুন 
+        </p>
+    </div>
+</div>
+
+                                {/* Center: Navigation Tabs */}
+<div className="hidden md:flex items-center justify-center gap-2 bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl p-1.5 border border-gray-200 shadow-inner mx-auto">
+    <button
+        onClick={() => setActiveTab('home')}
+        className={`flex items-center gap-2 px-6 py-2.5 rounded-lg font-semibold transition-all ${
+            activeTab === 'home'
+                ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg scale-105'
+                : 'text-gray-600 hover:bg-white hover:shadow-md'
+        }`}
+    >
+        <Home className="w-5 h-5" />
+        <span>হোম</span>
+    </button>
+    <button
+        onClick={() => setActiveTab('heroProduct')}
+        className={`flex items-center gap-2 px-6 py-2.5 rounded-lg font-semibold transition-all ${
+            activeTab === 'heroProduct'
+                ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg scale-105'
+                : 'text-gray-600 hover:bg-white hover:shadow-md'
+        }`}
+    >
+        <Trophy className="w-5 h-5" />
+        <span>হিরো প্রোডাক্ট</span>
+    </button>
+    <button
+        onClick={() => setActiveTab('settings')}
+        className={`flex items-center gap-2 px-6 py-2.5 rounded-lg font-semibold transition-all ${
+            activeTab === 'settings'
+                ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg scale-105'
+                : 'text-gray-600 hover:bg-white hover:shadow-md'
+        }`}
+    >
+        <Settings className="w-5 h-5" />
+        <span>সেটিংস</span>
+    </button>
+</div>
+                                {/* Mobile - Only show product name, no tabs */}
+                                <div className="md:hidden">
+                                    {/* Tabs are in bottom navigation for mobile */}
+                                </div>
+
+                                {/* Right: Theme Toggle */}
+                                <button
+                                    onClick={toggleTheme}
+                                    className="bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white p-3 rounded-xl transition-all shadow-md hover:shadow-lg hover:scale-105"
+                                    title={isDarkTheme ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                                >
+                                    {isDarkTheme ? (
+                                        <Sun className="w-5 h-5" />
+                                    ) : (
+                                        <Moon className="w-5 h-5" />
+                                    )}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Show Sticky Bar only on Home page */}
+                    {activeTab === 'home' && (
+                    <>
+                    {/* NEW HEADER - ROW 2: Sticky Information Bar */}
+                    <div className="sticky-bar bg-gradient-to-r from-slate-800 via-slate-900 to-slate-800 shadow-2xl border-t-2 border-white border-opacity-10 no-print">
+                        <div className="max-w-7xl mx-auto px-4 py-4">
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+    {/* Card 1: বিক্রিত পণ্য কিনতে মোট খরচ - Style like Storage Box */}
+    <div className="bg-gradient-to-r from-blue-50 to-cyan-50 border-2 border-blue-200 rounded-xl p-3 flex items-center gap-3 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-blue-500 p-2 rounded-lg flex-shrink-0">
+            <DollarSign className="w-5 h-5 text-white" />
+        </div>
+        <div className="flex-1 min-w-0">
+            <div className="text-xs text-gray-600 font-medium mb-0.5 leading-tight">বিক্রিত পণ্য কিনতে মোট খরচ</div>
+            <div className="text-lg md:text-xl font-bold text-gray-800 truncate">
+                ৳{totals.totalBuy.toLocaleString('bn-BD', {maximumFractionDigits: 2})}
+            </div>
+        </div>
+    </div>
+
+    {/* Card 2: বিক্রিত পণ্যে মোট আয় - Style like Recommendation Box */}
+    <div className="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200 rounded-xl p-3 flex items-center gap-3 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-green-500 p-2 rounded-lg flex-shrink-0">
+            <TrendingUp className="w-5 h-5 text-white" />
+        </div>
+        <div className="flex-1 min-w-0">
+            <div className="text-xs text-gray-600 font-medium mb-0.5 leading-tight">বিক্রিত পণ্যে মোট আয়</div>
+            <div className="text-lg md:text-xl font-bold text-gray-800 truncate">
+                ৳{totals.totalSell.toLocaleString('bn-BD', {maximumFractionDigits: 2})}
+            </div>
+        </div>
+    </div>
+
+    {/* Card 3: মোট বিনিয়োগ - Style like Device Type Box */}
+    <div className="bg-gradient-to-r from-purple-50 to-pink-50 border-2 border-purple-200 rounded-xl p-3 flex items-center gap-3 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-purple-500 p-2 rounded-lg flex-shrink-0">
+            <Package className="w-5 h-5 text-white" />
+        </div>
+        <div className="flex-1 min-w-0">
+            <div className="text-xs text-gray-600 font-medium mb-0.5 leading-tight">মোট বিনিয়োগ (সকল পণ্যের জন্য)</div>
+            <div className="text-lg md:text-xl font-bold text-gray-800 truncate">
+                ৳{totals.totalInvestment.toLocaleString('bn-BD', {maximumFractionDigits: 2})}
+            </div>
+        </div>
+    </div>
+
+    {/* Card 4: মোট লাভ/ক্ষতি - Style like Browser Info Box */}
+    <div className={`border-2 rounded-xl p-3 flex items-center gap-3 shadow-sm hover:shadow-md transition-shadow ${
+        totals.totalProfit >= 0 
+            ? 'bg-gradient-to-r from-orange-50 to-red-50 border-orange-200' 
+            : 'bg-gradient-to-r from-red-50 to-pink-50 border-red-300'
+    }`}>
+        <div className={`p-2 rounded-lg flex-shrink-0 ${
+            totals.totalProfit >= 0 ? 'bg-orange-500' : 'bg-red-500'
+        }`}>
+            {totals.totalProfit >= 0 ? (
+                <TrendingUp className="w-5 h-5 text-white" />
+            ) : (
+                <TrendingDown className="w-5 h-5 text-white" />
+            )}
+        </div>
+        <div className="flex-1 min-w-0">
+            <div className="text-xs text-gray-600 font-medium mb-0.5 leading-tight">মোট লাভ/ক্ষতি</div>
+            <div className="text-lg md:text-xl font-bold text-gray-800 truncate">
+                ৳{Math.abs(totals.totalProfit).toLocaleString('bn-BD', {maximumFractionDigits: 2})}
+            </div>
+            <div className="text-xs text-gray-600 font-medium">
+                {totals.totalProfit >= 0 ? '📈' : '📉'} {totals.avgProfitMargin.toFixed(1)}%
+            </div>
+        </div>
+    </div>
+
+                        </div>
+                    </div>
+                </div>
+                    </>
+                        )}
+                        
+                    {/* Export Modal */}
+                    {showExportModal && (
+                        <div className="modal-overlay" onClick={() => setShowExportModal(false)}>
+                            <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+                                <div className="p-6">
+                                    <div className="flex items-center justify-between mb-6">
+                                        <h3 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
+                                            <Download className="w-6 h-6 text-blue-600" />
+                                            Export করুন
+                                        </h3>
+                                        <button
+                                            onClick={() => setShowExportModal(false)}
+                                            className="text-gray-500 hover:text-gray-700"
+                                        >
+                                            <X className="w-6 h-6" />
+                                        </button>
+                                    </div>
+
+                                    <div className="space-y-3">
+                                        <button
+                                            onClick={exportToExcel}
+                                            className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white py-4 rounded-xl font-bold text-lg transition flex items-center justify-center gap-3 shadow-lg"
+                                        >
+                                            <Download className="w-6 h-6" />
+                                            Excel ফরম্যাটে Export
+                                        </button>
+
+                                        <button
+                                            onClick={exportToCSV}
+                                            className="w-full bg-gradient-to-r from-blue-500 to-cyan-600 hover:from-blue-600 hover:to-cyan-700 text-white py-4 rounded-xl font-bold text-lg transition flex items-center justify-center gap-3 shadow-lg"
+                                        >
+                                            <Download className="w-6 h-6" />
+                                            CSV ফরম্যাটে Export
+                                        </button>
+
+                                        <button
+                                            onClick={exportToPDF}
+                                            className="w-full bg-gradient-to-r from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700 text-white py-4 rounded-xl font-bold text-lg transition flex items-center justify-center gap-3 shadow-lg"
+                                        >
+                                            <Download className="w-6 h-6" />
+                                            PDF ফরম্যাটে Export
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                    
+                    {/* Validation Modal */}
+                    {showValidationModal && (
+                        <div className="modal-overlay" onClick={() => setShowValidationModal(false)}>
+                            <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+                                <div className="p-6">
+                                    <div className="flex items-center justify-between mb-6">
+                    <h3 className="text-2xl font-bold text-red-600 flex items-center gap-2">
+                        ⚠️ সতর্কতা
+                    </h3>
+                    <button
+                        onClick={() => setShowValidationModal(false)}
+                        className="text-gray-500 hover:text-gray-700"
+                    >
+                        <X className="w-6 h-6" />
+                    </button>
+                </div>
+                <p className="text-gray-700 text-lg">{validationMessage}</p>
+                <button
+                    onClick={() => setShowValidationModal(false)}
+                    className="mt-6 w-full bg-blue-500 hover:bg-blue-600 text-white py-3 rounded-lg font-bold text-lg transition"
+                >
+                    বুঝেছি
+                </button>
+            </div>
+        </div>
+    </div>
+)}
+
+                    {/* Main Content */}
+                    <div className="p-4 md:p-8">
+                        {/* SETTINGS PAGE */}
+                        {activeTab === 'settings' && (
+                            <div className="max-w-5xl mx-auto">
+                                {/* Settings Header */}
+                                <div className="bg-white rounded-2xl shadow-2xl p-6 md:p-8 mb-6">
+                                    <div className="flex items-center gap-3 mb-4">
+                                        <div className="bg-gradient-to-r from-purple-500 to-pink-600 p-3 rounded-xl">
+                                            <Settings className="w-8 h-8 text-white" />
+                                        </div>
+                                        <div>
+                                            <h1 className="text-3xl md:text-4xl font-bold text-gray-800">
+                                                সেটিংস
+                                            </h1>
+                                            <p className="text-gray-600 text-sm md:text-base">
+                                                ডাটা ম্যানেজমেন্ট ও সিস্টেম ইনফরমেশন
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Data Management Section */}
+                                <div className="bg-white rounded-2xl shadow-lg p-6 mb-6">
+                                    <h2 className="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                                        <Save className="w-6 h-6 text-blue-600" />
+                                        ডাটা ম্যানেজমেন্ট
+                                    </h2>
+
+                                    <div className="grid md:grid-cols-2 gap-4">
+                                        {/* Export Button */}
+                                        <button
+                                            onClick={() => setShowExportModal(true)}
+                                            className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white p-6 rounded-xl font-bold text-lg transition flex items-center justify-between shadow-lg group"
+                                        >
+                                            <div className="flex items-center gap-3">
+                                                <div className="bg-white bg-opacity-20 p-3 rounded-lg group-hover:scale-110 transition-transform">
+                                                    <Download className="w-6 h-6" />
+                                                </div>
+                                                <div className="text-left">
+                                                    <div className="text-xl font-bold">Export</div>
+                                                    <div className="text-sm opacity-90">ডাটা বের করুন</div>
+                                                </div>
+                                            </div>
+                                            <ChevronDown className="w-5 h-5 opacity-70" />
+                                        </button>
+
+                                        {/* Load Button */}
+                                        <button
+                                            onClick={triggerFileInput}
+                                            className="bg-gradient-to-r from-blue-500 to-cyan-600 hover:from-blue-600 hover:to-cyan-700 text-white p-6 rounded-xl font-bold text-lg transition flex items-center justify-between shadow-lg group"
+                                        >
+                                            <div className="flex items-center gap-3">
+                                                <div className="bg-white bg-opacity-20 p-3 rounded-lg group-hover:scale-110 transition-transform">
+                                                    <Upload className="w-6 h-6" />
+                                                </div>
+                                                <div className="text-left">
+                                                    <div className="text-xl font-bold">Load</div>
+                                                    <div className="text-sm opacity-90">ডাটা লোড করুন</div>
+                                                </div>
+                                            </div>
+                                            <ChevronDown className="w-5 h-5 opacity-70" />
+                                        </button>
+
+                                        {/* Save Button */}
+                                        <button
+                                            onClick={saveCalculation}
+                                            className="bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white p-6 rounded-xl font-bold text-lg transition flex items-center justify-between shadow-lg group"
+                                        >
+                                            <div className="flex items-center gap-3">
+                                                <div className="bg-white bg-opacity-20 p-3 rounded-lg group-hover:scale-110 transition-transform">
+                                                    <Save className="w-6 h-6" />
+                                                </div>
+                                                <div className="text-left">
+                                                    <div className="text-xl font-bold">Save</div>
+                                                    <div className="text-sm opacity-90">ডাটা সংরক্ষণ করুন</div>
+                                                </div>
+                                            </div>
+                                            <ChevronDown className="w-5 h-5 opacity-70" />
+                                        </button>
+
+                                        {/* Print Button */}
+                                        <button
+                                            onClick={() => {
+                                                setActiveTab('home');
+                                                setTimeout(() => window.print(), 300);
+                                            }}
+                                            className="bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white p-6 rounded-xl font-bold text-lg transition flex items-center justify-between shadow-lg group"
+                                        >
+                                            <div className="flex items-center gap-3">
+                                                <div className="bg-white bg-opacity-20 p-3 rounded-lg group-hover:scale-110 transition-transform">
+                                                    <Printer className="w-6 h-6" />
+                                                </div>
+                                                <div className="text-left">
+                                                    <div className="text-xl font-bold">Print</div>
+                                                    <div className="text-sm opacity-90">প্রিন্ট করুন</div>
+                                                </div>
+                                            </div>
+                                            <ChevronDown className="w-5 h-5 opacity-70" />
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {/* System Information Section */}
+                                <div className="bg-white rounded-2xl shadow-lg p-6 mb-6">
+                                    <h2 className="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                                        <Info className="w-6 h-6 text-purple-600" />
+                                        সিস্টেম ইনফরমেশন
+                                    </h2>
+
+                                    <div className="space-y-4">
+                                        {/* Storage Info */}
+                                        <div className="bg-gradient-to-r from-blue-50 to-cyan-50 border-2 border-blue-200 rounded-xl p-5 flex items-center gap-4">
+                                            <div className="bg-blue-500 p-3 rounded-lg">
+                                                <HardDrive className="w-6 h-6 text-white" />
+                                            </div>
+                                            <div className="flex-1">
+                                                <div className="text-sm text-gray-600 font-medium">স্টোরেজ ব্যবহার</div>
+                                                <div className="text-2xl font-bold text-gray-800">
+                                                    {deviceInfo.storageUsed} KB
+                                                </div>
+                                                <div className="text-xs text-gray-500 mt-1">
+                                                    LocalStorage এ সংরক্ষিত ডাটা
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Browser Recommendation */}
+                                        <div className="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200 rounded-xl p-5 flex items-start gap-4">
+                                            <div className="bg-green-500 p-3 rounded-lg">
+                                                <Globe className="w-6 h-6 text-white" />
+                                            </div>
+                                            <div className="flex-1">
+                                                <div className="text-sm text-gray-600 font-medium mb-2">সুপারিশ</div>
+                                                <div className="text-base text-gray-800 font-semibold">
+                                                    ✨ For best performance and user experience, use this application in Google Chrome browser
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Device Type */}
+                                        <div className="bg-gradient-to-r from-purple-50 to-pink-50 border-2 border-purple-200 rounded-xl p-5 flex items-center gap-4">
+                                            <div className="bg-purple-500 p-3 rounded-lg">
+                                                {deviceInfo.deviceType === 'Mobile' ? (
+                                                    <Smartphone className="w-6 h-6 text-white" />
+                                                ) : (
+                                                    <Monitor className="w-6 h-6 text-white" />
+                                                )}
+                                            </div>
+                                            <div className="flex-1">
+                                                <div className="text-sm text-gray-600 font-medium">ডিভাইস টাইপ</div>
+                                                <div className="text-2xl font-bold text-gray-800">
+                                                    {deviceInfo.deviceType}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Browser Info */}
+                                        <div className="bg-gradient-to-r from-orange-50 to-red-50 border-2 border-orange-200 rounded-xl p-5 flex items-center gap-4">
+                                            <div className="bg-orange-500 p-3 rounded-lg">
+                                                <Globe className="w-6 h-6 text-white" />
+                                            </div>
+                                            <div className="flex-1">
+                                                <div className="text-sm text-gray-600 font-medium">ব্রাউজার ইনফরমেশন</div>
+                                                <div className="text-2xl font-bold text-gray-800">
+                                                    {deviceInfo.browserName}
+                                                </div>
+                                                <div className="text-sm text-gray-600 mt-1">
+                                                    Version: {deviceInfo.browserVersion}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Back to Home Button */}
+                                <div className="text-center">
+                                    <button
+                                        onClick={() => setActiveTab('home')}
+                                        className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white px-8 py-4 rounded-xl font-bold text-lg transition shadow-lg inline-flex items-center gap-3"
+                                    >
+                                        <Home className="w-6 h-6" />
+                                        হোম পেজে ফিরে যান
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* HOME PAGE CONTENT */}
+                        {activeTab === 'home' && (
+                        <div className="max-w-7xl mx-auto">
+                            {/* Header */}
+                            {/* Main Layout */}
+                            <div className="grid lg:grid-cols-3 gap-6">
+                                {/* Left Side - Inputs */}
+                                <div className="lg:col-span-2 space-y-6">
+                                    {/* Products Section */}
+                                    <div className="bg-white rounded-2xl shadow-lg p-6">
+                                        <div className="flex items-center justify-between mb-6 flex-wrap gap-4">
+                                            <div className="flex items-center gap-2">
+                                                <Package className="w-6 h-6 text-blue-600" />
+                                                <h2 className="text-2xl font-bold text-gray-800">পণ্যের বিস্তারিত তথ্য</h2>
+                                            </div>
+                                            <div className="flex gap-2 no-print">
+                                                <button
+                                                    onClick={addProduct}
+                                                    disabled={products.length >= MAX_PRODUCTS}
+                                                    className={`px-4 py-2 rounded-lg font-medium transition ${
+                                                        products.length >= MAX_PRODUCTS
+                                                            ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                                                            : 'bg-green-500 hover:bg-green-600 text-white'
+                                                    }`}
+                                                >
+                                                    + নতুন পণ্য যোগ করুন
+                                                </button>
+                                                <button
+                                                    onClick={clearAll}
+                                                    className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg font-medium transition"
+                                                >
+                                                    রিসেট
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        {/* Products */}
+                                        <div className="space-y-6">
+                                            {products.map((product, index) => {
+                                                const calc = calculateProduct(product);
+                                                const hasBasicData = parseFloat(product.buyPrice) > 0 && 
+                                                                    parseFloat(product.totalQuantity) > 0;
+
+                                                return (
+                                                    <div key={product.id} className="border-2 border-gray-200 rounded-xl p-6 bg-gray-50 relative">
+    {/* Product Number Badge */}
+    <div className="absolute -top-3 -left-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg shadow-lg border-4 border-white z-10">
+        {index + 1}
+    </div>
+    
+    <div className="flex justify-between items-center mb-4 pt-2">
+        <h3 className="text-xl font-bold text-gray-700">
+            {product.name.trim() !== '' ? product.name : `পণ্য #${index + 1}`}
+        </h3>
+                                                            {products.length > 1 && (
+                                                                <button
+                                                                    onClick={() => removeProduct(product.id)}
+                                                                    className="text-red-500 hover:text-red-700 font-medium no-print"
+                                                                >
+                                                                    ✕ মুছুন
+                                                                </button>
+                                                            )}
+                                                        </div>
+
+                                                        <div className="grid md:grid-cols-2 gap-4">
+                                                            <div className="md:col-span-2">
+                                                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                                                    পণ্যের নাম
+                                                                </label>
+                                                                <input
+                                                                    type="text"
+                                                                    value={product.name}
+                                                                    onChange={(e) => updateProduct(product.id, 'name', e.target.value)}
+                                                                    placeholder="যেমন: মোবাইল ফোন"
+                                                                    className="w-full border-2 border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                                />
+                                                            </div>
+
+                                                            <div>
+                                                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                                                    ক্রয়মূল্য (প্রতি পিস) (৳)
+                                                                </label>
+                                                                <input
+                                                                    type="number"
+                                                                    value={product.buyPrice}
+                                                                    onChange={(e) => {
+    const validated = validateNumberInput(e.target.value, 'ক্রয়মূল্য');
+    updateProduct(product.id, 'buyPrice', validated);
+}}
+                                                                    placeholder="১২০০০"
+                                                                    className="w-full border-2 border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                                />
+                                                            </div>
+
+                                                            <div>
+                                                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                                                    বিক্রয়মূল্য (প্রতি পিস) (৳)
+                                                                </label>
+                                                                <input
+                                                                    type="number"
+                                                                    value={product.sellPrice}
+                                                                    onChange={(e) => {
+    const validated = validateNumberInput(e.target.value, 'বিক্রয়মূল্য');
+    updateProduct(product.id, 'sellPrice', validated);
+}}
+                                                                    placeholder="১৫০০০"
+                                                                    className="w-full border-2 border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                                />
+                                                            </div>
+
+                                                            <div>
+                                                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                                                    ক্রয় করা পণ্যের মোট পরিমাণ
+                                                                </label>
+                                                                <input
+                                                                    type="number"
+                                                                    value={product.totalQuantity}
+                                                                    onChange={(e) => {
+    const validated = validateNumberInput(e.target.value, 'মোট পরিমাণ');
+    updateProduct(product.id, 'totalQuantity', validated);
+}}
+                                                                    placeholder="৫"
+                                                                    className="w-full border-2 border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                                />
+                                                            </div>
+
+                                                            <div>
+                                                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                                                    বিক্রিত পণ্যের পরিমাণ
+                                                                </label>
+                                                                <input
+                                                                    type="number"
+                                                                    value={product.soldQuantity}
+                                                                    onChange={(e) => {
+    const validated = validateNumberInput(e.target.value, 'বিক্রিত পরিমাণ');
+    updateProduct(product.id, 'soldQuantity', validated);
+}}
+                                                                    placeholder="৩"
+                                                                    className="w-full border-2 border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                                />
+                                                            </div>
+
+                                                            <div className="md:col-span-2">
+                                                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                                                    পণ্যগুলো পরিবহন করতে মোট খরচের পরিমাণ (৳)
+                                                                </label>
+                                                                <input
+                                                                    type="number"
+                                                                    value={product.totalTransport}
+                                                                    onChange={(e) => {
+    const validated = validateNumberInput(e.target.value, 'পরিবহন খরচ');
+    updateProduct(product.id, 'totalTransport', validated);
+}}
+                                                                    placeholder="৫০০"
+                                                                    className="w-full border-2 border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                                />
+                                                            </div>
+
+                                                            <div>
+                                                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                                                    প্যাকেজিং (প্রতি পিস) (৳)
+                                                                </label>
+                                                                <input
+                                                                    type="number"
+                                                                    value={product.packaging}
+                                                                    onChange={(e) => {
+    const validated = validateNumberInput(e.target.value, 'প্যাকেজিং');
+    updateProduct(product.id, 'packaging', validated);
+}}
+                                                                    placeholder="৫০"
+                                                                    className="w-full border-2 border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                                />
+                                                            </div>
+
+                                                            <div>
+                                                                <label className="block text-sm font-medium text-gray-700 mb-1 flex items-center justify-between">
+                                                                    <span>অন্যান্য খরচ (প্রতি পিস) (৳)</span>
+                                                                    <button
+                                                                        onClick={() => toggleDetailedCosts(product.id)}
+                                                                        className="text-blue-600 hover:text-blue-700 no-print"
+                                                                        type="button"
+                                                                    >
+                                                                        {product.showDetailedCosts ? (
+                                                                            <ChevronUp className="w-5 h-5" />
+                                                                        ) : (
+                                                                            <ChevronDown className="w-5 h-5" />
+                                                                        )}
+                                                                    </button>
+                                                                </label>
+                                                                {!product.showDetailedCosts ? (
+                                                                    <input
+                                                                        type="number"
+                                                                        value={product.otherCostSimple}
+                                                                        onChange={(e) => {
+    const validated = validateNumberInput(e.target.value, 'অন্যান্য খরচ');
+    updateProduct(product.id, 'otherCostSimple', validated);
+}}
+                                                                        placeholder="১০০"
+                                                                        className="w-full border-2 border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                                    />
+                                                                ) : (
+                                                                    <div className="bg-blue-50 border-2 border-blue-300 rounded-lg p-4 space-y-3">
+                                                                        <div>
+                                                                            <label className="block text-xs font-medium text-gray-600 mb-1">
+                                                                                কাস্টমস ডিউটি/ট্যাক্স (৳)
+                                                                            </label>
+                                                                            <input
+                                                                                type="number"
+                                                                                value={product.customs}
+                                                                                onChange={(e) => {
+    const validated = validateNumberInput(e.target.value, 'কাস্টমস ডিউটি');
+    updateProduct(product.id, 'customs', validated);
+}}
+                                                                                className="w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500"
+                                                                            />
+                                                                        </div>
+                                                                        <div>
+                                                                            <label className="block text-xs font-medium text-gray-600 mb-1">
+                                                                                কমিশন/এজেন্ট ফি (৳)
+                                                                            </label>
+                                                                            <input
+                                                                                type="number"
+                                                                                value={product.commission}
+                                                                                onChange={(e) => {
+    const validated = validateNumberInput(e.target.value, 'কমিশন');
+    updateProduct(product.id, 'commission', validated);
+}}
+                                                                                className="w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500"
+                                                                            />
+                                                                        </div>
+                                                                        <div>
+                                                                            <label className="block text-xs font-medium text-gray-600 mb-1">
+                                                                                স্টোরেজ/গুদাম খরচ (৳)
+                                                                            </label>
+                                                                            <input
+                                                                                type="number"
+                                                                                value={product.storage}
+                                                                                onChange={(e) => {
+    const validated = validateNumberInput(e.target.value, 'স্টোরেজ খরচ');
+    updateProduct(product.id, 'storage', validated);
+}}
+                                                                                className="w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500"
+                                                                            />
+                                                                        </div>
+                                                                        <div>
+                                                                            <label className="block text-xs font-medium text-gray-600 mb-1">
+                                                                                বীমা খরচ (৳)
+                                                                            </label>
+                                                                            <input
+                                                                                type="number"
+                                                                                value={product.insurance}
+                                                                                onChange={(e) => {
+    const validated = validateNumberInput(e.target.value, 'বীমা');
+    updateProduct(product.id, 'insurance', validated);
+}}
+                                                                                className="w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500"
+                                                                            />
+                                                                        </div>
+                                                                        <div>
+                                                                            <label className="block text-xs font-medium text-gray-600 mb-1">
+                                                                                মার্কেটিং খরচ (৳)
+                                                                            </label>
+                                                                            <input
+                                                                                type="number"
+                                                                                value={product.marketing}
+                                                                                onChange={(e) => {
+    const validated = validateNumberInput(e.target.value, 'মার্কেটিং');
+    updateProduct(product.id, 'marketing', validated);
+}}
+                                                                                className="w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500"
+                                                                            />
+                                                                        </div>
+                                                                    </div>
+                                                                )}
+                                                            </div>
+
+                                                            <div className="md:col-span-2">
+                                                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                                                    বাজার দাম (প্রতিযোগীর দাম) (৳)
+                                                                </label>
+                                                                <input
+                                                                    type="number"
+                                                                    value={product.marketPrice}
+                                                                    onChange={(e) => {
+    const validated = validateNumberInput(e.target.value, 'বাজার দাম');
+    updateProduct(product.id, 'marketPrice', validated);
+}}
+                                                                    placeholder="১৪০০০"
+                                                                    className="w-full border-2 border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                                />
+                                                            </div>
+                                                        </div>
+
+                                                        {/* Product Results */}
+                                                        {hasBasicData && (
+                                                            <div className="mt-6 space-y-4">
+                                                                <div className={`${calc.profit >= 0 ? 'bg-green-50 border-green-300' : 'bg-red-50 border-red-300'} border-2 rounded-lg p-4`}>
+                                                                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                                                        <div>
+                                                                            <div className="text-xs text-gray-600 mb-1">প্রতি পিস খরচ</div>
+                                                                            <div className="text-lg font-bold text-gray-800">
+                                                                                ৳{formatNumber(calc.totalCostPerUnit)}
+                                                                            </div>
+                                                                        </div>
+                                                                        
+                                                                        
+<div>
+    <div className="text-xs text-gray-600 mb-1">প্রতি পিস লাভ</div>
+    <div className={`text-lg font-bold ${calc.profitPerPiece >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+        {parseFloat(product.sellPrice) > 0 ? `৳${formatNumber(calc.profitPerPiece)}` : '-'}
+    </div>
+</div>
+<div>
+    <div className="text-xs text-gray-600 mb-1">মোট বিনিয়োগ (শুধু এই পণ্যের জন্য)</div>
+    <div className="text-lg font-bold text-gray-800">
+        ৳{formatNumber(calc.totalInvestment)}
+    </div>
+</div>
+<div>
+    <div className="text-xs text-gray-600 mb-1">মোট লাভ/ক্ষতি (শুধু এই পণ্যের জন্য)</div>
+    <div className={`text-lg font-bold ${calc.profit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+    {parseFloat(product.sellPrice) > 0 && parseFloat(product.soldQuantity) > 0 
+        ? (
+            <>
+                ৳{formatNumber(Math.abs(calc.profit))} {calc.profit >= 0 ? 'লাভ' : 'ক্ষতি'}
+            </>
+        )
+        : '-'}
+    </div>
+</div>
+                                                                        
+                                                                    </div>
+                                                                </div>
+
+                                                                
+<div className="bg-blue-50 border-2 border-blue-300 rounded-lg p-4 text-center">
+    <div className="text-sm text-blue-700 mb-2">
+        লাভ শুরু হতে যে পরিমাণ বিক্রয়ের প্রয়োজন:
+    </div>
+    {parseFloat(product.sellPrice) > 0 ? (
+        <>
+            <div className="text-3xl font-bold text-blue-900 mb-1">
+                {calc.breakEvenUnits} টি
+            </div>
+            <div className="text-xs text-blue-600">
+                এই পণ্যটির জন্য করা বিনিয়োগ উঠতে এতটি পণ্য বিক্রয় করতে হবে
+            </div>
+        </>
+    ) : (
+        <div className="text-base font-bold text-blue-900">
+    ক্যালকুলেটরে বিক্রয়মূল্য (প্রতি পিস) (৳)-এর তথ্য দিন
+</div>
+    )}
+</div>
+
+                                                                {parseFloat(product.sellPrice) > 0 && calc.profitPercent < 15 && calc.profitPercent > 0 && (
+                                                                    <div className="bg-yellow-50 border-2 border-yellow-500 rounded-lg p-3 text-yellow-800 text-sm">
+                                                                        ⚠️ সতর্কতা: লাভ কম ({calc.profitPercent.toFixed(1)}%) - দাম বাড়ানোর চিন্তা করুন
+                                                                    </div>
+                                                                )}
+
+                                                                {calc.marketPrice > 0 && !calc.isCompetitive && (
+                                                                    <div className={`${calc.priceDiff > 0 ? 'bg-red-50 border-red-300' : 'bg-blue-50 border-blue-300'} border-2 rounded-lg p-3 text-sm`}>
+                                                                        {calc.priceDiff > 0 ? (
+                                                                            <span className="text-red-700">
+                                                                                💸 বাজারের চেয়ে দাম বেশি ({calc.priceDiffPercent.toFixed(1)}%)
+                                                                            </span>
+                                                                        ) : (
+                                                                            <span className="text-blue-700">
+                                                                                📊 বাজারের চেয়ে দাম কম ({Math.abs(calc.priceDiffPercent).toFixed(1)}%)
+                                                                            </span>
+                                                                        )}
+                                                                    </div>
+                                                                )}
+                                                            </div>
+                                                        )}
+                                                        
+                                                        {/* Target Profit Section */}
+                                                <div className="mt-6 bg-purple-50 border-2 border-purple-300 rounded-lg p-6">
+                                                    <h4 className="text-lg font-bold text-purple-800 mb-4 flex items-center gap-2">
+                                                        <Target className="w-5 h-5" />
+                                                        টার্গেট প্রফিট অনুযায়ী বিক্রয়মূল্য ও প্রয়োজনীয় সেলস নির্ধারণ
+                                                    </h4>
+                                                    
+                                                    <div className="mb-4">
+                                                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                                                            টার্গেট প্রফিট (%)
+                                                        </label>
+                                                        <input
+                                                            type="number"
+                                                            value={product.targetProfit}
+                                                            onChange={(e) => {
+                                                                const validated = validateNumberInput(e.target.value, 'টার্গেট প্রফিট');
+                                                                updateProduct(product.id, 'targetProfit', validated);
+                                                                
+                                                                // Validate when user enters data
+                                                                if (value && parseFloat(value) > 0) {
+                                                                    const calc = calculateProduct(product);
+                                                                    if (calc.totalCostPerUnit <= 0 || calc.totalInvestment <= 0) {
+                                                                        setValidationMessage('অনুগ্রহ করে এই পণ্যের জন্য প্রয়োজনীয় তথ্য প্রদান করুন');
+                                                                        setShowValidationModal(true);
+                                                                        updateProduct(product.id, 'targetProfit', '');
+                                                                    }
+                                                                }
+                                                            }}
+                                                            placeholder="যেমন: ২৫"
+                                                            className="w-full border-2 border-purple-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                                                        />
+                                                    </div>
+                                                    
+                                                    {(() => {
+                                                        const targetCalc = calculateTargetProfit(product);
+                                                        const hasTargetInput = parseFloat(product.targetProfit) > 0;
+                                                        
+                                                        return hasTargetInput && targetCalc.hasData ? (
+                                                            <div className="bg-white border-2 border-purple-400 rounded-lg p-4 space-y-3">
+                                                                <div className="flex justify-between items-center border-b border-purple-200 pb-2">
+                                                                    <span className="text-sm font-medium text-gray-700">
+                                                                        প্রয়োজনীয় বিক্রয়মূল্য (৳)
+                                                                    </span>
+                                                                    <span className="text-lg font-bold text-purple-900">
+                                                                        ৳{formatNumber(targetCalc.requiredSellPrice)}
+                                                                    </span>
+                                                                </div>
+                                                                
+                                                                <div className="flex justify-between items-center">
+                                                                    <span className="text-sm font-medium text-gray-700">
+                                                                        শুধু এই প্রোডাক্টের বিনিয়োগ উঠাতে সর্বনিম্ন প্রয়োজনীয় বিক্রয়ের পরিমাণ (পিস)
+                                                                    </span>
+                                                                    <span className="text-lg font-bold text-purple-900">
+                                                                        {targetCalc.breakEvenUnits} টি
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+                                                        ) : null;
+                                                    })()}
+                                                </div>
+                                                        
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                
+                            </div>
+
+                                {/* Right Side - Additional Info */}
+                                <div className="space-y-6">
+                                     {/* Overheads Section - Moved to Right Column */}
+<div className="bg-white rounded-2xl shadow-lg p-6">
+    <div className="flex items-center gap-2 mb-6">
+        <span className="text-2xl">৳</span>
+        <h2 className="text-2xl font-bold text-gray-800">মাসিক পরিচালনা খরচ (ঐচ্ছিক)</h2>
+    </div>
+
+    <div className="space-y-4">
+        <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+                দোকান ভাড়া (৳)
+            </label>
+            <input
+                type="number"
+                value={overheads.rent}
+                onChange={(e) => {
+                    const validated = validateNumberInput(e.target.value, 'দোকান ভাড়া');
+                    setOverheads({ ...overheads, rent: validated });
+                }}
+                placeholder="১০০০০"
+                className="w-full border-2 border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            />
+        </div>
+
+        <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+                বিদ্যুৎ/ইন্টারনেট (৳)
+            </label>
+            <input
+                type="number"
+                value={overheads.electricity}
+                onChange={(e) => {
+                    const validated = validateNumberInput(e.target.value, 'বিদ্যুৎ');
+                    setOverheads({ ...overheads, electricity: validated });
+                }}
+                placeholder="৩০০০"
+                className="w-full border-2 border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            />
+        </div>
+
+        <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+                কর্মচারী বেতন (৳)
+            </label>
+            <input
+                type="number"
+                value={overheads.salary}
+                onChange={(e) => {
+                    const validated = validateNumberInput(e.target.value, 'বেতন');
+                    setOverheads({ ...overheads, salary: validated });
+                }}
+                placeholder="১৫০০০"
+                className="w-full border-2 border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            />
+        </div>
+
+        <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+                ভ্যাট/ট্যাক্স (৳)
+            </label>
+            <input
+                type="number"
+                value={overheads.vat}
+                onChange={(e) => {
+                    const validated = validateNumberInput(e.target.value, 'ভ্যাট');
+                    setOverheads({ ...overheads, vat: validated });
+                }}
+                placeholder="২০০০"
+                className="w-full border-2 border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            />
+        </div>
+
+        <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+                অন্যান্য খরচ (৳)
+            </label>
+            <input
+                type="number"
+                value={overheads.other}
+                onChange={(e) => {
+                    const validated = validateNumberInput(e.target.value, 'অন্যান্য');
+                    setOverheads({ ...overheads, other: validated });
+                }}
+                placeholder="৫০০০"
+                className="w-full border-2 border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            />
+        </div>
+    </div>
+
+    {totals.monthlyOverhead > 0 && (
+        <div className="mt-4 bg-orange-50 border-2 border-orange-300 rounded-lg p-4">
+            <div className="text-sm text-orange-700 mb-1">মোট মাসিক খরচ</div>
+            <div className="text-2xl font-bold text-orange-900">
+                ৳{formatNumber(totals.monthlyOverhead)}
+            </div>
+        </div>
+    )}
+</div>
+
+{/* নীট মুনাফার হিসাব Card */}
+<div className="bg-white rounded-2xl shadow-lg p-6">
+    <div className="mb-4">
+        <h2 className="text-2xl font-bold text-gray-800 mb-2">নীট মুনাফার হিসাব</h2>
+        <p className="text-sm text-gray-600">
+            আপনার বিক্রিত প্রোডাক্ট হতে প্রাপ্ত লাভ এবং মাসিক খরচ হিসাবে ধরে লাভের পরিমান দেখুন
+        </p>
+    </div>
+
+    {/* Table */}
+    <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+            {/* Table Header */}
+            <thead>
+                <tr className="border-b-2 border-gray-300">
+                    <th className="text-left py-2 px-2 font-semibold text-gray-700">প্রোডাক্ট</th>
+                    <th className="text-right py-2 px-2 font-semibold text-gray-700 whitespace-nowrap">প্রতি পিসে লাভ</th>
+                    <th className="text-right py-2 px-2 font-semibold text-gray-700 whitespace-nowrap">বিক্রি থেকে লাভ/ক্ষতি</th>
+                </tr>
+            </thead>
+
+            {/* Table Body - Dynamic Rows */}
+            <tbody>
+                {products.map((product, index) => {
+                    const calc = calculateProduct(product);
+                    const productName = product.name.trim() !== '' ? product.name : `পণ্য #${index + 1}`;
+                    
+                    // Show row for every product
+                    return (
+                        <tr key={product.id} className="border-b border-gray-200">
+                            <td className="py-2 px-2 text-gray-800">{productName}</td>
+                            <td className="py-2 px-2 text-right">
+                                {parseFloat(product.buyPrice) > 0 && 
+                                 parseFloat(product.sellPrice) > 0 && 
+                                 parseFloat(product.totalQuantity) > 0 && 
+                                 parseFloat(product.soldQuantity) > 0 ? (
+                                    <span className={calc.profitPerPiece >= 0 ? 'text-green-600 font-semibold' : 'text-red-600 font-semibold'}>
+                                        ৳{formatNumber(calc.profitPerPiece)}
+                                    </span>
+                                ) : (
+                                    <span className="text-gray-400">-</span>
+                                )}
+                            </td>
+                            <td className="py-2 px-2 text-right">
+                                {parseFloat(product.buyPrice) > 0 && 
+                                 parseFloat(product.sellPrice) > 0 && 
+                                 parseFloat(product.totalQuantity) > 0 && 
+                                 parseFloat(product.soldQuantity) > 0 ? (
+                                    <span className={calc.profit >= 0 ? 'text-green-600 font-semibold' : 'text-red-600 font-semibold'}>
+                                        ৳{formatNumber(Math.abs(calc.profit))}
+                                    </span>
+                                ) : (
+                                    <span className="text-gray-400">-</span>
+                                )}
+                            </td>
+                        </tr>
+                    );
+                })}
+            </tbody>
+        </table>
+    </div>
+
+    {/* প্রোডাক্ট বিক্রি হতে লাভ Row */}
+    <div className="flex justify-between items-center py-2 px-2 mt-2 bg-blue-50 rounded">
+        <span className="text-gray-700 font-medium">প্রোডাক্ট বিক্রি হতে লাভ</span>
+        <span className="text-blue-700 font-bold">
+            ৳{formatNumber(products.reduce((sum, product) => {
+                const calc = calculateProduct(product);
+                if (parseFloat(product.buyPrice) > 0 && 
+                    parseFloat(product.sellPrice) > 0 && 
+                    parseFloat(product.totalQuantity) > 0 && 
+                    parseFloat(product.soldQuantity) > 0) {
+                    return sum + calc.profit;
+                }
+                return sum;
+            }, 0))}
+        </span>
+    </div>
+
+    {/* মোট মাসিক খরচ Row */}
+    <div className="flex justify-between items-center py-2 px-2 bg-orange-50 rounded mt-2">
+        <span className="text-gray-700 font-medium">মোট মাসিক খরচ</span>
+        <span className="text-orange-700 font-bold">
+            ৳{formatNumber(totals.monthlyOverhead)}
+        </span>
+    </div>
+
+    {/* Horizontal Line */}
+    <hr className="my-3 border-t-2 border-gray-400" />
+
+    {/* নীট মুনাফা Final Row */}
+    <div className="flex justify-between items-center py-3 px-2 bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg border-2 border-purple-300">
+        <span className="text-gray-800 font-bold text-lg">নীট মুনাফা</span>
+        <span className={`font-bold text-xl ${totals.netProfit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+            {totals.netProfit >= 0 ? '৳' : '-৳'}{formatNumber(Math.abs(totals.netProfit))}
+        </span>
+    </div>
+</div>
+                                    
+                                    {/* Business Advice - Enhanced Professional Version */}
+<div className="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-2xl shadow-lg p-6 border-2 border-indigo-200">
+    <div className="flex items-center gap-3 mb-6">
+        <div className="bg-gradient-to-r from-indigo-600 to-purple-600 p-3 rounded-xl">
+            <Award className="w-6 h-6 text-white" />
+        </div>
+        <h2 className="text-2xl font-bold text-gray-800">💡 প্রফেশনাল ব্যবসায়িক পরামর্শ</h2>
+    </div>
+    
+    <div className="space-y-4">
+        {/* Pricing Strategy */}
+        <div className="bg-white rounded-lg p-4 border-l-4 border-blue-500">
+            <div className="flex items-start gap-3">
+                <span className="text-2xl">💰</span>
+                <div>
+                    <h3 className="font-bold text-gray-800 mb-1">মূল্য নির্ধারণ কৌশল</h3>
+                    <p className="text-sm text-gray-700 mb-2">২০-৪০% লাভ মার্জিন স্বাভাবিক, তবে প্রিমিয়াম পণ্যে ৫০%+ সম্ভব</p>
+                    <ul className="text-xs text-gray-600 space-y-1 ml-4">
+                        <li>• প্রতিযোগীদের দাম নিয়মিত পর্যবেক্ষণ করুন</li>
+                        <li>• A/B Testing করে সর্বোত্তম মূল্য খুঁজুন</li>
+                        <li>• মৌসুমী ছাড় পরিকল্পনা করুন</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        {/* Cash Flow Management */}
+        <div className="bg-white rounded-lg p-4 border-l-4 border-green-500">
+            <div className="flex items-start gap-3">
+                <span className="text-2xl">📊</span>
+                <div>
+                    <h3 className="font-bold text-gray-800 mb-1">ক্যাশ ফ্লো ব্যবস্থাপনা</h3>
+                    <p className="text-sm text-gray-700 mb-2">দ্রুত ব্রেক-ইভেন পয়েন্ট অতিক্রম করুন এবং নগদ সংকট এড়ান</p>
+                    <ul className="text-xs text-gray-600 space-y-1 ml-4">
+                        <li>• দ্রুত বিক্রয়ের পণ্যে বেশি বিনিয়োগ করুন</li>
+                        <li>• স্টক মজুদ সীমিত রাখুন (১-২ মাসের)</li>
+                        <li>• ক্রেডিট বিক্রয় কমিয়ে নগদ বিক্রয় বাড়ান</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        {/* Marketing Focus */}
+        <div className="bg-white rounded-lg p-4 border-l-4 border-purple-500">
+            <div className="flex items-start gap-3">
+                <span className="text-2xl">🎯</span>
+                <div>
+                    <h3 className="font-bold text-gray-800 mb-1">মার্কেটিং ফোকাস</h3>
+                    <p className="text-sm text-gray-700 mb-2">হিরো পণ্য ও উচ্চ-মার্জিন পণ্যে মার্কেটিং বাজেট বরাদ্দ করুন</p>
+                    <ul className="text-xs text-gray-600 space-y-1 ml-4">
+                        <li>• সোশ্যাল মিডিয়ায় সক্রিয় থাকুন</li>
+                        <li>• কাস্টমার রিভিউ সংগ্রহ করুন</li>
+                        <li>• রেফারেল প্রোগ্রাম চালু করুন</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        {/* Inventory Management */}
+        <div className="bg-white rounded-lg p-4 border-l-4 border-orange-500">
+            <div className="flex items-start gap-3">
+                <span className="text-2xl">📦</span>
+                <div>
+                    <h3 className="font-bold text-gray-800 mb-1">ইনভেন্টরি অপটিমাইজেশন</h3>
+                    <p className="text-sm text-gray-700 mb-2">স্মার্ট স্টক ব্যবস্থাপনায় খরচ কমান ও বিক্রয় বাড়ান</p>
+                    <ul className="text-xs text-gray-600 space-y-1 ml-4">
+                        <li>• দ্রুত বিক্রয়ের পণ্যের স্টক সবসময় রাখুন</li>
+                        <li>• স্লো-মুভিং পণ্যে ছাড় দিয়ে বিক্রয় করুন</li>
+                        <li>• সিজনাল ডিমান্ড বুঝে পূর্ব-পরিকল্পনা করুন</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        {/* Cost Reduction */}
+        <div className="bg-white rounded-lg p-4 border-l-4 border-red-500">
+            <div className="flex items-start gap-3">
+                <span className="text-2xl">✂️</span>
+                <div>
+                    <h3 className="font-bold text-gray-800 mb-1">খরচ কমানোর কৌশল</h3>
+                    <p className="text-sm text-gray-700 mb-2">অপ্রয়োজনীয় খরচ চিহ্নিত করে মুনাফা বৃদ্ধি করুন</p>
+                    <ul className="text-xs text-gray-600 space-y-1 ml-4">
+                        <li>• সাপ্লায়ার থেকে বাল্ক ডিসকাউন্ট নিন</li>
+                        <li>• পরিবহন খরচ কমাতে লোকাল সোর্স খুঁজুন</li>
+                        <li>• ডিজিটাল মার্কেটিং ব্যবহার করে খরচ সাশ্রয় করুন</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        {/* Data-Driven Decisions */}
+        <div className="bg-white rounded-lg p-4 border-l-4 border-teal-500">
+            <div className="flex items-start gap-3">
+                <span className="text-2xl">📈</span>
+                <div>
+                    <h3 className="font-bold text-gray-800 mb-1">ডাটা-ভিত্তিক সিদ্ধান্ত</h3>
+                    <p className="text-sm text-gray-700 mb-2">নিয়মিত বিশ্লেষণ করে স্মার্ট ব্যবসায়িক সিদ্ধান্ত নিন</p>
+                    <ul className="text-xs text-gray-600 space-y-1 ml-4">
+                        <li>• সাপ্তাহিক/মাসিক পারফরম্যান্স ট্র্যাক করুন</li>
+                        <li>• কাস্টমার বিহেভিয়ার প্যাটার্ন বুঝুন</li>
+                        <li>• Hero Product Finder নিয়মিত ব্যবহার করুন</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {/* Quick Action Tips */}
+    <div className="mt-6 bg-gradient-to-r from-yellow-50 to-orange-50 border-2 border-yellow-300 rounded-lg p-4">
+        <h3 className="font-bold text-gray-800 mb-2 flex items-center gap-2">
+            <span className="text-xl">⚡</span>
+            আজই শুরু করুন
+        </h3>
+        <div className="grid md:grid-cols-2 gap-2 text-xs text-gray-700">
+            <div className="flex items-center gap-2">
+                <span className="text-green-600">✓</span>
+                <span>হিরো পণ্যের স্টক বাড়ান</span>
+            </div>
+            <div className="flex items-center gap-2">
+                <span className="text-green-600">✓</span>
+                <span>মাসিক খরচ পর্যালোচনা করুন</span>
+            </div>
+            <div className="flex items-center gap-2">
+                <span className="text-green-600">✓</span>
+                <span>প্রতিযোগীদের দাম চেক করুন</span>
+            </div>
+            <div className="flex items-center gap-2">
+                <span className="text-green-600">✓</span>
+                <span>কাস্টমার ফিডব্যাক নিন</span>
+            </div>
+        </div>
+    </div>
+</div>
+                                </div>
+                                
+                                
+                            </div>
+                        </div>
+                            )}
+                        {/* HERO PRODUCT FINDER PAGE */}
+{activeTab === 'heroProduct' && (
+    <div className="max-w-7xl mx-auto">
+        {/* Page Header */}
+        <div className="bg-white rounded-2xl shadow-2xl p-6 md:p-8 mb-6">
+            <div className="flex items-center gap-3 mb-3">
+                <div className="bg-gradient-to-r from-yellow-500 to-orange-600 p-3 rounded-xl">
+                    <Trophy className="w-8 h-8 text-white" />
+                </div>
+                <div>
+                    <h1 className="text-3xl md:text-4xl font-bold text-gray-800">
+                        Hero Product Finder
+                    </h1>
+                    <p className="text-gray-600 text-sm md:text-base">
+                        আপনার সবচেয়ে লাভজনক পণ্য শনাক্ত করুন
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        {/* Two Column Layout */}
+        <div className="grid lg:grid-cols-3 gap-6">
+            {/* Left Column - Hero Product Finder Card */}
+            <div className="lg:col-span-2">
+                {/* PASTE THE HERO PRODUCT FINDER CARD CODE HERE */}
+                {/* (The code you CUT from CHANGE #5) */}
+                
+                <div className="bg-gradient-to-br from-yellow-50 via-orange-50 to-red-50 rounded-2xl shadow-2xl p-6 border-2 border-yellow-300">
+                    <div className="flex items-center gap-3 mb-6">
+                        <div className="bg-gradient-to-r from-yellow-500 to-orange-600 p-3 rounded-xl">
+                            <Trophy className="w-8 h-8 text-white" />
+                        </div>
+                        <div>
+                            <h2 className="text-2xl md:text-3xl font-bold text-gray-800">
+                                হিরো পণ্য নির্ধারক
+                            </h2>
+                            <p className="text-gray-600 text-sm">
+                                আপনার সবচেয়ে লাভজনক পণ্য খুঁজে বের করুন
+                            </p>
+                        </div>
+                    </div>
+                    
+                    {/* Info Tooltip */}
+                    <div className="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 rounded">
+                        <div className="flex items-start gap-2">
+                            <span className="text-blue-600 text-xl">ℹ️</span>
+                            <div>
+                                <p className="text-sm text-gray-700 font-medium mb-2">
+                                    <strong>হিরো পণ্য কী?</strong>
+                                </p>
+                                <p className="text-sm text-gray-600">
+                                    যে পণ্যটি আপনার ব্যবসায় সবচেয়ে বেশি লাভ এনে দেয়, সেটিই আপনার "হিরো পণ্য"। 
+                                    শুধু বেশি বিক্রয় হলেই হিরো পণ্য নয় - যে পণ্যে প্রতি পিসে বেশি লাভ এবং ভালো বিক্রয় দুটোই আছে, সেটিই আসল হিরো!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                 {/* Time Period Selection */}
+                    <div className="mb-6">
+                        <label className="block text-sm font-medium text-gray-700 mb-3">
+                            বিশ্লেষণ সময়কাল (দিন)
+                        </label>
+                        
+                        {/* Quick Preset Buttons */}
+                        <div className="flex gap-2 mb-3">
+                            {[7, 15, 30].map(days => (
+                                <button
+                                    key={days}
+                                    onClick={() => setTimePeriod(days.toString())}
+                                    className={`px-4 py-2 rounded-lg font-medium transition ${
+                                        timePeriod === days.toString()
+                                            ? 'bg-blue-600 text-white'
+                                            : 'bg-white text-gray-700 border-2 border-gray-300 hover:border-blue-400'
+                                    }`}
+                                >
+                                    {days} দিন
+                                </button>
+                            ))}
+                        </div>
+                        
+                        {/* Custom Input */}
+                        <div className="flex items-center gap-2">
+                            <span className="text-sm text-gray-600">অথবা কাস্টম:</span>
+                            <input
+                                type="number"
+                                value={timePeriod}
+                                onChange={(e) => {
+                                    const validated = validateNumberInput(e.target.value, 'সময়কাল');
+                                    setTimePeriod(validated);
+                                }}
+                                placeholder="যেমন: 45"
+                                className="w-32 border-2 border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            />
+                            <span className="text-sm text-gray-600">দিন</span>
+                        </div>
+                        
+                        <p className="text-xs text-gray-500 mt-2">
+                            ⓘ যে সময়ের জন্য আপনার কাছে সঠিক বিক্রয় তথ্য আছে সেই সময়কাল দিন
+                        </p>
+                    </div>   
+                            {/* Sales Data Input */}
+                    {timePeriod && parseFloat(timePeriod) > 0 && (
+                        <div className="space-y-4 mb-6">
+                            <div className="flex items-center gap-2 mb-3">
+                                <BarChart className="w-5 h-5 text-blue-600" />
+                                <h3 className="text-lg font-bold text-gray-800">
+                                    বিক্রয় তথ্য দিন (শেষ {timePeriod} দিনে)
+                                </h3>
+                            </div>
+                            
+                            {/* Table Header */}
+                            <div className="bg-gray-100 rounded-lg p-3">
+                                <div className="grid grid-cols-4 gap-3 text-sm font-semibold text-gray-700">
+                                    <div>পণ্যের নাম</div>
+                                    <div>প্রতি পিস লাভ</div>
+                                    <div>বিক্রিত পরিমাণ</div>
+                                    <div>মোট লাভ</div>
+                                </div>
+                            </div>
+                            
+                            {/* Dynamic Rows for Each Product */}
+                            <div className="space-y-3">
+                                {products.map((product, index) => {
+                                    const calc = calculateProduct(product);
+                                    const soldUnits = parseFloat(productSales[product.id]) || 0;
+                                    const totalProfit = calc.profitPerPiece * soldUnits;
+                                    const productName = product.name.trim() !== '' ? product.name : `পণ্য #${index + 1}`;
+                                    
+                                    // Only show if product has basic data
+                                    if (calc.profitPerPiece <= 0) return null;
+                                    
+                                    return (
+                                        <div key={product.id} className="bg-white border-2 border-gray-200 rounded-lg p-3 hover:border-blue-300 transition">
+                                            <div className="grid grid-cols-4 gap-3 items-center">
+                                                {/* Product Name (Read-only) */}
+                                                <div className="font-medium text-gray-800 text-sm truncate" title={productName}>
+                                                    {productName}
+                                                </div>
+                                                
+                                                {/* Per Unit Profit (Read-only) */}
+                                                <div className={`font-bold text-sm ${calc.profitPerPiece >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                                    ৳{formatNumber(calc.profitPerPiece)}
+                                                </div>
+                                                
+                                                {/* Units Sold (Input) */}
+                                                <div>
+                                                    <input
+                                                        type="number"
+                                                        value={productSales[product.id] || ''}
+                                                        onChange={(e) => {
+                                                            const validated = validateNumberInput(e.target.value, 'বিক্রিত পরিমাণ');
+                                                            setProductSales({
+                                                                ...productSales,
+                                                                [product.id]: validated
+                                                            });
+                                                        }}
+                                                        placeholder="0"
+                                                        className="w-full border border-gray-300 rounded px-2 py-1 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                    />
+                                                </div>
+                                                
+                                                {/* Total Profit (Calculated, Read-only) */}
+                                                <div className={`font-bold text-sm ${totalProfit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                                    {soldUnits > 0 ? `৳${formatNumber(totalProfit)}` : '-'}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    )}
+                    {/* Quick Insights Panel */}
+                    {(() => {
+                        const analysisData = calculateHeroProductAnalysis();
+                        
+                        if (!analysisData.hasData) return null;
+                        
+                        return (
+                            <div className="mb-6">
+                                {/* Summary Stats */}
+                                <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl p-6 mb-4 text-white shadow-lg">
+                                    <div className="flex items-center gap-2 mb-3">
+                                        <BarChart className="w-6 h-6" />
+                                        <h3 className="text-xl font-bold">বিশ্লেষণ সারসংক্ষেপ</h3>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <div className="text-blue-100 text-sm mb-1">মোট লাভ</div>
+                                            <div className="text-2xl font-bold">৳{formatNumber(analysisData.totalProfit)}</div>
+                                        </div>
+                                        <div>
+                                            <div className="text-blue-100 text-sm mb-1">বিশ্লেষিত পণ্য</div>
+                                            <div className="text-2xl font-bold">{analysisData.products.length}টি</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                {/* Hero Product Highlight */}
+                                <div className="bg-gradient-to-r from-yellow-400 to-orange-500 rounded-xl p-5 mb-4 shadow-lg border-2 border-yellow-600">
+                                    <div className="flex items-start gap-3">
+                                        <Trophy className="w-8 h-8 text-white flex-shrink-0 mt-1" />
+                                        <div className="flex-1">
+                                            <div className="text-white font-semibold text-sm mb-1">🏆 হিরো পণ্য</div>
+                                            <div className="text-2xl font-bold text-white mb-2">
+                                                {analysisData.heroProduct.name}
+                                            </div>
+                                            <div className="grid grid-cols-2 gap-3 text-white">
+                                                <div>
+                                                    <div className="text-xs opacity-90">মোট লাভ</div>
+                                                    <div className="text-lg font-bold">৳{formatNumber(analysisData.heroProduct.totalProfit)}</div>
+                                                </div>
+                                                <div>
+                                                    <div className="text-xs opacity-90">অবদান</div>
+                                                    <div className="text-lg font-bold">{analysisData.heroProduct.contributionPercent.toFixed(1)}%</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                {/* Lowest Performer Alert */}
+                                {analysisData.products.length > 1 && (
+                                    <div className="bg-red-50 border-2 border-red-300 rounded-xl p-4 mb-4">
+                                        <div className="flex items-start gap-3">
+                                            <span className="text-2xl">⚠️</span>
+                                            <div className="flex-1">
+                                                <div className="text-red-700 font-semibold text-sm mb-1">মনোযোগ প্রয়োজন</div>
+                                                <div className="text-lg font-bold text-red-800 mb-2">
+                                                    {analysisData.lowestProduct.name}
+                                                </div>
+                                                <div className="text-sm text-red-700">
+                                                    মোট লাভে মাত্র {analysisData.lowestProduct.contributionPercent.toFixed(1)}% অবদান রাখছে (৳{formatNumber(analysisData.lowestProduct.totalProfit)})
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+                                
+                                {/* Smart Recommendations */}
+                                <div className="bg-green-50 border-2 border-green-300 rounded-xl p-4">
+                                    <div className="flex items-start gap-3">
+                                        <span className="text-2xl">💡</span>
+                                        <div className="flex-1">
+                                            <div className="text-green-700 font-semibold text-sm mb-2">স্মার্ট পরামর্শ</div>
+                                            <ul className="space-y-2 text-sm text-green-800">
+                                                <li className="flex items-start gap-2">
+                                                    <span className="text-green-600 font-bold">→</span>
+                                                    <span>
+                                                        <strong>{analysisData.heroProduct.name}</strong> এর stock 
+                                                        {analysisData.heroProduct.contributionPercent > 50 ? ' উল্লেখযোগ্যভাবে' : ''} বাড়ানো যেতে পারে
+                                                    </span>
+                                                </li>
+                                                {analysisData.products.length > 1 && (
+                                                    <li className="flex items-start gap-2">
+                                                        <span className="text-green-600 font-bold">→</span>
+                                                        <span>
+                                                            <strong>{analysisData.lowestProduct.name}</strong> এর stock কমিয়ে 
+                                                            হিরো পণ্যে invest করুন
+                                                        </span>
+                                                    </li>
+                                                )}
+                                                {analysisData.heroProduct.contributionPercent > 40 && (
+                                                    <li className="flex items-start gap-2">
+                                                        <span className="text-green-600 font-bold">→</span>
+                                                        <span>
+                                                            হিরো পণ্যে বিশেষ marketing campaign চালু করুন
+                                                        </span>
+                                                    </li>
+                                                )}
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        );
+                    })()}
+                    {/* Chart Display */}
+                    {(() => {
+                        const analysisData = calculateHeroProductAnalysis();
+                        
+                        if (!analysisData.hasData) return null;
+                        
+                        return (
+                            <div className="mb-6">
+                                <div className="bg-white rounded-xl p-6 border-2 border-gray-200 shadow-lg">
+                                    <div className="flex items-center justify-between mb-4">
+                                        <h3 className="text-xl font-bold text-gray-800">পণ্য পারফরম্যান্স চার্ট</h3>
+                                        <div className="text-sm text-gray-600">
+                                            শেষ {timePeriod} দিনের ডাটা
+                                        </div>
+                                    </div>
+                                    
+                                    {/* Chart Canvas */}
+                                    <div style={{ height: '400px', position:'relative' }}>
+<canvas ref={chartRef}>
+</canvas>
+</div>
+                                    {/* Chart Legend */}
+                                <div className="mt-4 flex items-center justify-center gap-6 text-sm">
+                                    <div className="flex items-center gap-2">
+                                        <div className="w-4 h-4 rounded" style={{ backgroundColor: 'rgba(234, 179, 8, 0.8)' }}></div>
+                                        <span className="text-gray-700">হিরো পণ্য</span>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <div className="w-4 h-4 rounded" style={{ backgroundColor: 'rgba(59, 130, 246, 0.8)' }}></div>
+                                        <span className="text-gray-700">অন্যান্য পণ্য</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    );
+                })()}
+                {/* Detailed Breakdown Table */}
+                {(() => {
+                    const analysisData = calculateHeroProductAnalysis();
+                    
+                    if (!analysisData.hasData) return null;
+                    
+                    return (
+                        <div className="mb-6">
+                            <h3 className="text-lg font-bold text-gray-800 mb-3">বিস্তারিত বিশ্লেষণ</h3>
+                            <div className="bg-white rounded-xl border-2 border-gray-200 overflow-hidden">
+                                <div className="overflow-x-auto">
+                                    <table className="w-full hero-product-table">
+                                        <thead className="bg-gray-100">
+                                            <tr>
+                                                <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">র‍্যাঙ্ক</th>
+                                                <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">পণ্যের নাম</th>
+                                                <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">বিক্রিত পরিমাণ</th>
+                                                <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">প্রতি পিস লাভ</th>
+                                                <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">মোট লাভ</th>
+                                                <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">অবদান %</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {analysisData.products.map((product, index) => (
+                                                <tr key={product.id} className={`border-t border-gray-200 ${index === 0 ? 'bg-yellow-50' : 'hover:bg-gray-50'}`}>
+                                                    <td className="px-4 py-3">
+                                                        {index === 0 ? (
+                                                            <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-yellow-400 text-white font-bold text-sm">
+                                                                👑
+                                                            </span>
+                                                        ) : (
+                                                            <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-gray-200 text-gray-700 font-bold text-sm">
+                                                                {index + 1}
+                                                            </span>
+                                                        )}
+                                                    </td>
+                                                    <td className="px-4 py-3">
+                                                        <div className="font-medium text-gray-800">{product.name}</div>
+                                                    </td>
+                                                    <td className="px-4 py-3 text-right">
+                                                        <span className="text-gray-700">{product.soldUnits} পিস</span>
+                                                    </td>
+                                                    <td className="px-4 py-3 text-right">
+                                                        <span className="text-green-600 font-semibold">৳{formatNumber(product.profitPerUnit)}</span>
+                                                    </td>
+                                                    <td className="px-4 py-3 text-right">
+                                                        <span className="text-blue-600 font-bold">৳{formatNumber(product.totalProfit)}</span>
+                                                    </td>
+                                                    <td className="px-4 py-3 text-right">
+                                                        <div className="flex items-center justify-end gap-2">
+                                                            <div className="w-16 bg-gray-200 rounded-full h-2">
+                                                                <div 
+                                                                    className={`h-2 rounded-full ${index === 0 ? 'bg-yellow-500' : 'bg-blue-500'}`}
+                                                                    style={{ width: `${product.contributionPercent}%` }}
+                                                                ></div>
+                                                            </div>
+                                                            <span className="font-bold text-gray-800 w-12 text-right">
+                                                                {product.contributionPercent.toFixed(1)}%
+                                                            </span>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                        <tfoot className="bg-gray-50 border-t-2 border-gray-300">
+                                            <tr>
+                                                <td colSpan="4" className="px-4 py-3 text-right font-bold text-gray-800">মোট:</td>
+                                                <td className="px-4 py-3 text-right font-bold text-blue-600">৳{formatNumber(analysisData.totalProfit)}</td>
+                                                <td className="px-4 py-3 text-right font-bold text-gray-800">100%</td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    );
+                })()}
+                {/* Export Chart Button */}
+                {(() => {
+                    const analysisData = calculateHeroProductAnalysis();
+                    
+                    if (!analysisData.hasData) return null;
+                    
+                    const downloadChart = () => {
+                        if (!chartRef.current) return;
+                        
+                        const link = document.createElement('a');
+                        link.download = `হিরো-পণ্য-বিশ্লেষণ-${new Date().toLocaleDateString('bn-BD')}.png`;
+                        link.href = chartRef.current.toDataURL('image/png');
+                        link.click();
+                    };
+                    
+                    return (
+                        <div className="flex gap-3">
+                            <button
+                                onClick={downloadChart}
+                                className="flex-1 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white py-3 rounded-lg font-bold transition flex items-center justify-center gap-2 shadow-lg"
+                            >
+                                <Download className="w-5 h-5" />
+                                চার্ট ডাউনলোড করুন
+                            </button>
+                            
+                            <button
+                                onClick={() => {
+                                    setTimePeriod('');
+                                    setProductSales({});
+                                }}
+                                className="px-6 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-bold transition"
+                            >
+                                রিসেট
+                            </button>
+                        </div>
+                    );
+                })()}
+                
+                {/* Validation Warning for Unrealistic Data */}
+                {(() => {
+                    const analysisData = calculateHeroProductAnalysis();
+                    
+                    if (!analysisData.hasData || !timePeriod) return null;
+                    
+                    const avgDailySales = analysisData.products.map(p => ({
+                        name: p.name,
+                        avgDaily: p.soldUnits / parseFloat(timePeriod)
+                    })).filter(p => p.avgDaily > 100); // Unrealistic if >100 per day
+                    
+                    if (avgDailySales.length === 0) return null;
+                    
+                    return (
+                        <div className="mt-4 bg-yellow-50 border-2 border-yellow-400 rounded-lg p-4">
+                            <div className="flex items-start gap-3">
+                                <span className="text-2xl">⚠️</span>
+                                <div>
+                                    <div className="font-bold text-yellow-800 mb-2">ডাটা যাচাই করুন</div>
+                                    <div className="text-sm text-yellow-700">
+                                        {avgDailySales.map((p, i) => (
+                                            <div key={i}>
+                                                <strong>{p.name}</strong>: দৈনিক গড় {p.avgDaily.toFixed(0)} পিস - এটা কি সঠিক?
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    );
+                })()}
+            </div>
+        </div>
+
+        {/* Right Column - Instructions */}
+        <div className="lg:col-span-1">
+            <div className="bg-white rounded-2xl shadow-lg p-6 sticky top-24">
+                <h2 className="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <Info className="w-6 h-6 text-blue-600" />
+                    ব্যবহার নির্দেশিকা
+                </h2>
+                
+                <div className="space-y-4 text-sm text-gray-700">
+                    <div className="bg-blue-50 border-l-4 border-blue-500 p-3 rounded">
+                        <p className="font-semibold text-blue-800 mb-1">ধাপ ১: সময়কাল নির্বাচন</p>
+                        <p>প্রথমে আপনি কতদিনের বিক্রয় ডাটা বিশ্লেষণ করতে চান তা নির্বাচন করুন (৭, ১৫, ৩০ দিন অথবা কাস্টম)।</p>
+                    </div>
+                    
+                    <div className="bg-green-50 border-l-4 border-green-500 p-3 rounded">
+                        <p className="font-semibold text-green-800 mb-1">ধাপ ২: বিক্রয় তথ্য প্রদান</p>
+                        <p>প্রতিটি পণ্যের জন্য নির্বাচিত সময়ে কতটি বিক্রয় হয়েছে তা লিখুন। "পণ্যের নাম" ও "প্রতি পিস লাভ" Home Page থেকে automatically আসবে।</p>
+                    </div>
+                    
+                    <div className="bg-purple-50 border-l-4 border-purple-500 p-3 rounded">
+                        <p className="font-semibold text-purple-800 mb-1">ধাপ ৩: ফলাফল দেখুন</p>
+                        <p>আপনার হিরো পণ্য চিহ্নিত হবে এবং প্রতিটি পণ্যের অবদান দেখতে পারবেন। চার্ট ও টেবিলে বিস্তারিত বিশ্লেষণ পাবেন।</p>
+                    </div>
+                    
+                    <div className="bg-yellow-50 border-l-4 border-yellow-500 p-3 rounded">
+                        <p className="font-semibold text-yellow-800 mb-1">ধাপ ৪: সিদ্ধান্ত নিন</p>
+                        <p>স্মার্ট পরামর্শ অনুযায়ী হিরো পণ্যে বেশি বিনিয়োগ করুন এবং কম লাভজনক পণ্যের stock কমান।</p>
+                    </div>
+                    
+                    <div className="bg-red-50 border-l-4 border-red-500 p-3 rounded">
+                        <p className="font-semibold text-red-800 mb-1">⚠️ গুরুত্বপূর্ণ</p>
+                        <p>সঠিক বিক্রয় তথ্য প্রদান করুন। ভুল ডাটা দিলে ভুল ফলাফল আসবে। আপনার ব্যবসার রেকর্ড চেক করে ডাটা দিন।</p>
+                    </div>
+                </div>
+                
+                {/* Quick Tips */}
+                <div className="mt-6 p-4 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg border border-indigo-200">
+                    <h3 className="font-bold text-indigo-800 mb-2">💡 প্রো টিপস</h3>
+                    <ul className="text-xs text-indigo-700 space-y-1">
+                        <li>• নিয়মিত (সাপ্তাহিক/মাসিক) বিশ্লেষণ করুন</li>
+                        <li>• চার্ট ডাউনলোড করে রেকর্ড রাখুন</li>
+                        <li>• বিভিন্ন সময়কালে তুলনা করুন</li>
+                        <li>• হিরো পণ্যের stock কখনো ফুরাতে দেবেন না</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    )}
+                        {/* End of Home Page Content */}
+                    </div>
+                    
+                    {/* Copyright Footer */}
+
+                    {/* Mobile Bottom Navigation (Tablet & Mobile Only) */}
+                    <div className="mobile-bottom-nav">
+                        <div className="flex items-center justify-between gap-2">
+    {/* Home Tab */}
+    <button
+        onClick={() => setActiveTab('home')}
+        className={`mobile-nav-item ${activeTab === 'home' ? 'active' : ''}`}
+    >
+        <Home className="mobile-nav-icon" />
+        <span className="mobile-nav-label">হোম</span>
+    </button>
+
+    {/* Hero Product Tab */}
+    <button
+        onClick={() => setActiveTab('heroProduct')}
+        className={`mobile-nav-item ${activeTab === 'heroProduct' ? 'active' : ''}`}
+    >
+        <Trophy className="mobile-nav-icon" />
+        <span className="mobile-nav-label">হিরো প্রোডাক্ট</span>
+    </button>
+
+    {/* Settings Tab */}
+    <button
+        onClick={() => setActiveTab('settings')}
+        className={`mobile-nav-item ${activeTab === 'settings' ? 'active' : ''}`}
+    >
+        <Settings className="mobile-nav-icon" />
+        <span className="mobile-nav-label">সেটিংস</span>
+    </button>
+
+    {/* Theme Toggle */}
+    <button
+        onClick={toggleTheme}
+        className="mobile-theme-toggle"
+        title={isDarkTheme ? 'Light Mode' : 'Dark Mode'}
+    >
+        {isDarkTheme ? (
+            <Sun className="mobile-nav-icon text-white" />
+        ) : (
+            <Moon className="mobile-nav-icon text-white" />
+        )}
+    </button>
+</div>
+                    </div>
+                    
+                    {/* Copyright Footer */}
+                    <div className="bg-gradient-to-r from-gray-700 via-gray-800 to-gray-900 py-6 mt-8">
+                        <div className="max-w-7xl mx-auto px-4 text-center">
+                            <p className="text-white text-sm md:text-base font-medium">
+                                Ajoofy BizProfit Calculator । All Rights Reserved । Ajoofy.com
+                            </p>
+                        </div>
+                    </div>
+                    
+                </div>
+            );
+        }
+
+        // Render the app
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<AdvancedProfitCalculator />);
+    </script>
+   
+    <script>
+if ('serviceWorker' in navigator) {
+
+    window.addEventListener('load', () => {
+
+        navigator.serviceWorker
+            .register('./sw.js')
+            .then(registration => {
+
+                console.log(
+                    'Service Worker Registered',
+                    registration
+                );
+
+            })
+            .catch(error => {
+
+                console.error(
+                    'Service Worker Registration Failed',
+                    error
+                );
+
+            });
+
+    });
+
+}
+</script>
+    
+</body>
+</html>
